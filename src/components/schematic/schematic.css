@@ -36,6 +36,11 @@ h1{font-weight:700;font-size:clamp(44px,6cqi,68px);line-height:1;letter-spacing:
 .ct span{font:400 14px/1.35 var(--tx);color:var(--ink2)}
 .ct a{text-decoration-color:var(--rule);text-decoration-thickness:1.5px;text-underline-offset:4px}
 .ct a:hover{text-decoration-color:var(--ink)}
+.ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:6px 10px 7px;border-top:1px solid var(--ink);font:600 17px/1.3 var(--cd)}
+.ln span{font:400 14px/1.35 var(--tx);color:var(--ink2)}
+.ln a{text-decoration-color:var(--rule);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.ln a:hover{text-decoration-color:var(--ink)}
+.ln a[aria-current]{padding:0 .2em;border-radius:2px;background:var(--hla);color:var(--on);text-decoration:none}
 .tags{display:flex;flex-wrap:wrap;gap:4px 14px}
 .tag{display:inline-flex;align-items:center;gap:6px;font:500 14px/1.3 var(--tx);color:var(--ink2);white-space:nowrap}
 .tag::before{content:"";flex:none;width:8px;height:8px;border:1.5px solid var(--ink);background:var(--ink)}

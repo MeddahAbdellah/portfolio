@@ -8,7 +8,7 @@ const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "i
 const NAMED_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 // Parts of the drawing that are only graphics (bars, axes, lanes, blocks), that are
 // empty until the board script runs, or that the board data below already covers.
-const SKIPPED_CLASSES = ["bb", "track", "fill", "blk", "seg", "dt", "ax", "tk", "lgrid", "sr"];
+const SKIPPED_CLASSES = ["bb", "track", "fill", "blk", "seg", "dt", "ax", "tk", "lgrid", "sr", "ln"];
 const BLOCK_TAGS = new Set(["header", "footer", "main", "section", "article", "div", "p", "figure", "figcaption", "ul", "ol", "dl", "dt", "dd", "h1", "h2", "h3", "h4"]);
 
 function decodeEntities(text) {
@@ -187,11 +187,11 @@ export function buildSchematicContext(html = SCHEMATIC_HTML) {
   return [render(section("header")), renderBoard(), render(section("main")), render(section("footer"))].filter(Boolean).join("\n\n");
 }
 
-/** Every anchor an answer may link to: case files, employers and hiring needs. */
+/** Every anchor an answer may link to: sections (employers, open source), case files and hiring needs. */
 export function schematicAnchors(html = SCHEMATIC_HTML) {
-  const ids = [...html.matchAll(/<(?:section|article|div)\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id);
-  const linkable = ids.filter((id) => /^s-/.test(id) || ROLES.some((role) => role.a === id));
-  return [...new Set([...linkable, ...NEEDS.map((need) => need.id)])];
+  const sections = [...html.matchAll(/<section class="[^"]*\bco\b[^"]*" id="([^"]+)"/g)].map(([, id]) => id);
+  const cases = [...html.matchAll(/<article\b[^>]*\bid="([^"]+)"/g)].map(([, id]) => id);
+  return [...new Set([...sections, ...ROLES.map((role) => role.a), ...cases, ...NEEDS.map((need) => need.id)])];
 }
 
 export const SCHEMATIC_CONTEXT = buildSchematicContext();

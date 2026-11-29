@@ -8,6 +8,7 @@ import styles from "./interview-chat.module.css";
 
 type Message = { role: "user" | "assistant"; content: string };
 type Go = (event: ReactMouseEvent<HTMLElement>, id: string) => void;
+type Lang = "en" | "fr";
 
 const LOG_PREFIX = "[AskAbdallah]";
 const printable = (details?: Record<string, unknown>) => (details ? JSON.stringify(details) : "");
@@ -15,22 +16,79 @@ const log = (event: string, details?: Record<string, unknown>) => console.info(`
 const logWarning = (event: string, details?: Record<string, unknown>) => console.warn(`${LOG_PREFIX} ${event} ${printable(details)}`);
 const logError = (event: string, details: Record<string, unknown>) => console.error(`${LOG_PREFIX} ${event} ${printable(details)}`);
 
-// Written for visitors who have not read anything yet.
-const WELCOME = "Hi, I’m Abdallah’s AI assistant. Ask me anything about his experience, projects or skills. I’ll answer in a few lines and scroll the page to the work that shows it.";
-const STARTERS = [
-  "Who is Abdallah, in 30 seconds?",
-  "What has he built with AI?",
-  "What’s his most impressive result?",
-  "Has he led engineering teams?",
-  "How does he work with users?",
-];
-const ERRORS = {
-  timeout: "The assistant timed out. Please try again.",
-  unavailable: "The assistant is temporarily unavailable.",
-  invalid: "The assistant returned an invalid response.",
-  empty: "The assistant returned an empty response.",
-  generic: "Something went wrong. Please try again.",
+// The chat's words, in the page's language. Written for visitors who have not read anything yet.
+const EN = {
+  chat: "Chat with Abdallah AI",
+  status: "Ask me about his work",
+  welcome: "Hi, I’m Abdallah’s AI assistant. Ask me anything about his experience, projects or skills. I’ll answer in a few lines and scroll the page to the work that shows it.",
+  starters: ["Who is Abdallah, in 30 seconds?", "What has he built with AI?", "What’s his most impressive result?", "Has he led engineering teams?", "How does he work with users?"],
+  startHere: "Not sure where to start?",
+  newChat: "New chat",
+  bigger: "Make the chat bigger",
+  smaller: "Make the chat smaller",
+  close: "Close the chat",
+  onThisPage: "On this page",
+  colon: ": ",
+  hiringFor: "Hiring for",
+  top: "Top of the page",
+  placeholder: "Ask anything about Abdallah…",
+  inputLabel: "Your question for Abdallah AI",
+  send: "Send",
+  keys: "Enter to send · Shift + Enter for a new line",
+  disclaimer: "Answers are AI-generated",
+  assistant: "Abdallah AI: ",
+  you: "You: ",
+  typing: "Abdallah AI is typing",
+  failed: "That didn’t go through",
+  retry: "Try again",
+  crashed: "The chat hit a browser error",
+  crashDetails: "Details are in the developer console under",
+  reload: "Reload the page",
+  errors: {
+    timeout: "The assistant timed out. Please try again.",
+    unavailable: "The assistant is temporarily unavailable.",
+    invalid: "The assistant returned an invalid response.",
+    empty: "The assistant returned an empty response.",
+    generic: "Something went wrong. Please try again.",
+  },
 };
+type Text = typeof EN;
+const FR: Text = {
+  chat: "Discuter avec Abdallah AI",
+  status: "Posez-moi vos questions sur son travail",
+  welcome: "Bonjour, je suis l’assistant IA d’Abdallah. Posez-moi vos questions sur son expérience, ses projets ou ses compétences : je réponds en quelques lignes et je fais défiler la page jusqu’au travail qui le montre.",
+  starters: ["Qui est Abdallah, en 30 secondes ?", "Qu’a-t-il construit avec l’IA ?", "Quel est son résultat le plus marquant ?", "A-t-il dirigé des équipes techniques ?", "Comment travaille-t-il avec les utilisateurs ?"],
+  startHere: "Vous ne savez pas par où commencer ?",
+  newChat: "Nouvelle conversation",
+  bigger: "Agrandir le chat",
+  smaller: "Réduire le chat",
+  close: "Fermer le chat",
+  onThisPage: "Sur cette page",
+  colon: " : ",
+  hiringFor: "Recrutement",
+  top: "Haut de la page",
+  placeholder: "Posez une question sur Abdallah…",
+  inputLabel: "Votre question pour Abdallah AI",
+  send: "Envoyer",
+  keys: "Entrée pour envoyer · Maj + Entrée pour aller à la ligne",
+  disclaimer: "Réponses générées par IA",
+  assistant: "Abdallah AI : ",
+  you: "Vous : ",
+  typing: "Abdallah AI écrit",
+  failed: "Le message n’est pas passé",
+  retry: "Réessayer",
+  crashed: "Le chat a rencontré une erreur du navigateur",
+  crashDetails: "Les détails sont dans la console de développement, sous",
+  reload: "Recharger la page",
+  errors: {
+    timeout: "L’assistant a mis trop de temps à répondre. Réessayez.",
+    unavailable: "L’assistant est temporairement indisponible.",
+    invalid: "L’assistant a renvoyé une réponse invalide.",
+    empty: "L’assistant a renvoyé une réponse vide.",
+    generic: "Une erreur est survenue. Réessayez.",
+  },
+};
+const TEXT: Record<Lang, Text> = { en: EN, fr: FR };
 
 // Matches the shell breakpoint in schematic.css: below it the chat is a bottom bar that opens into a sheet.
 const PHONE = "(max-width: 860px)";
@@ -60,16 +118,16 @@ function linkedPlaces(markdown: string): string[] {
   return ids;
 }
 
-/** A short label for a place on the page, such as “Sanofi: A shared agent that…” or a skill. */
-function placeLabel(id: string): string {
+/** A short label for a place on the page, such as “Sanofi: A shared agent that…” or a hiring need. */
+function placeLabel(id: string, t: Text): string {
   const target = document.getElementById(id);
-  if (!target) return `Skill: ${document.getElementById(`need-${id}`)?.textContent?.trim() ?? id}`;
-  if (id === "top") return "Top of the page";
+  if (!target) return `${t.hiringFor}${t.colon}${document.getElementById(`need-${id}`)?.textContent?.trim() ?? id}`;
+  if (id === "top") return t.top;
   const isCase = target.matches("article");
   const owner = (isCase ? target.parentElement : target)?.closest("section.co[id], .pairg > div[id]");
   const company = owner?.querySelector(".coh h2")?.textContent?.trim();
   const title = isCase ? target.querySelector(":scope > h3")?.textContent?.trim() : undefined;
-  return [company, title].filter(Boolean).join(": ") || id;
+  return [company, title].filter(Boolean).join(t.colon) || id;
 }
 
 /**
@@ -118,14 +176,14 @@ function readingAnchor(): Element | null {
 }
 
 /** Chips under an answer for each part of the page it mentions, so the visitor can jump there. */
-function Places({ markdown, onGo }: { markdown: string; onGo: Go }) {
+function Places({ markdown, onGo, t }: { markdown: string; onGo: Go; t: Text }) {
   const ids = linkedPlaces(markdown);
   if (!ids.length) return null;
   return (
     <div className={styles.places}>
-      <span className={styles.placesLabel}>On this page</span>
+      <span className={styles.placesLabel}>{t.onThisPage}</span>
       {ids.map((id) => {
-        const label = placeLabel(id);
+        const label = placeLabel(id, t);
         return (
           <button type="button" key={id} className={styles.jump} title={label} onClick={(event) => onGo(event, id)}>
             <ArrowUpLeft size={14} aria-hidden="true" />
@@ -146,7 +204,7 @@ function Face({ className = "" }: { className?: string | undefined }) {
   );
 }
 
-class ChatErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+class ChatErrorBoundary extends Component<{ children: ReactNode; t: Text }, { error: Error | null }> {
   override state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) {
     return { error };
@@ -155,15 +213,16 @@ class ChatErrorBoundary extends Component<{ children: ReactNode }, { error: Erro
     logError("React render failure", { name: error.name, message: error.message, stack: error.stack, componentStack: info.componentStack });
   }
   override render() {
+    const { t } = this.props;
     return this.state.error ? (
-      <aside className={styles.chat} aria-label="Chat with Abdallah AI">
+      <aside className={styles.chat} aria-label={t.chat}>
         <div className={styles.fault} role="alert">
-          <b>The chat hit a browser error</b>
+          <b>{t.crashed}</b>
           <p>
-            Details are in the developer console under <code>{LOG_PREFIX}</code>.
+            {t.crashDetails} <code>{LOG_PREFIX}</code>.
           </p>
           <button type="button" onClick={() => window.location.reload()}>
-            Reload the page
+            {t.reload}
           </button>
         </div>
       </aside>
@@ -173,7 +232,8 @@ class ChatErrorBoundary extends Component<{ children: ReactNode }, { error: Erro
   }
 }
 
-function InterviewChatContent() {
+function InterviewChatContent({ lang }: { lang: Lang }) {
+  const t = TEXT[lang];
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -346,14 +406,15 @@ function InterviewChatContent() {
     setLoading(true);
     log("Sending interview question", { messageCount: next.length, questionLength: content.length });
     try {
-      const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next }) });
+      const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next, language: lang }) });
       const requestId = response.headers.get("x-request-id");
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         const serverError = typeof data.error === "string" ? data.error : "";
-        throw new Error(response.status === 504 ? ERRORS.timeout : serverError || ERRORS.unavailable);
+        // Server messages are in English; the French page shows its own.
+        throw new Error(response.status === 504 ? t.errors.timeout : (lang === "en" && serverError) || t.errors.unavailable);
       }
-      if (!response.body) throw new Error(ERRORS.invalid);
+      if (!response.body) throw new Error(t.errors.invalid);
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
@@ -371,7 +432,7 @@ function InterviewChatContent() {
         for (const line of lines) {
           if (!line.trim()) continue;
           const event = JSON.parse(line) as { type: "delta" | "error" | "done"; delta?: string; error?: string };
-          if (event.type === "error") throw new Error(event.error || ERRORS.unavailable);
+          if (event.type === "error") throw new Error((lang === "en" && event.error) || t.errors.unavailable);
           if (event.type === "done") receivedDone = true;
           if (event.type === "delta" && event.delta) {
             firstDeltaAt ??= performance.now();
@@ -391,7 +452,7 @@ function InterviewChatContent() {
         }
         if (done) break;
       }
-      if (!answer.trim()) throw new Error(ERRORS.empty);
+      if (!answer.trim()) throw new Error(t.errors.empty);
       if (!receivedDone) logWarning("Chat stream closed after output without a done marker", { requestId, outputLength: answer.length, chunkCount });
       log("Chat stream completed", {
         requestId,
@@ -402,7 +463,7 @@ function InterviewChatContent() {
         durationMs: Math.round(performance.now() - startedAt),
       });
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : ERRORS.generic;
+      const message = cause instanceof Error ? cause.message : t.errors.generic;
       logError("Interview request failed", { name: cause instanceof Error ? cause.name : "UnknownError", message, durationMs: Math.round(performance.now() - startedAt) });
       setMessages(next);
       setFailedQuestion(content);
@@ -437,24 +498,24 @@ function InterviewChatContent() {
   const waiting = loading && messages.at(-1)?.role === "user";
 
   return (
-    <aside ref={asideRef} className={styles.chat} aria-label="Chat with Abdallah AI" onKeyDown={onPanelKeyDown}>
+    <aside ref={asideRef} className={styles.chat} aria-label={t.chat} onKeyDown={onPanelKeyDown}>
       <header className={styles.top}>
         <Face className={styles.big} />
         <div className={styles.who}>
           <h2 className={styles.title}>Abdallah AI</h2>
-          <p className={styles.status}>Ask me about his work</p>
+          <p className={styles.status}>{t.status}</p>
         </div>
         <div className={styles.tools}>
           {messages.length > 0 && (
-            <button type="button" className={styles.icon} onClick={reset} title="New chat" aria-label="New chat">
+            <button type="button" className={styles.icon} onClick={reset} title={t.newChat} aria-label={t.newChat}>
               <RotateCcw size={17} aria-hidden="true" />
             </button>
           )}
           <button
             type="button"
             className={`${styles.icon} ${styles.size}`}
-            title={engaged ? "Make the chat smaller" : "Make the chat bigger"}
-            aria-label={engaged ? "Make the chat smaller" : "Make the chat bigger"}
+            title={engaged ? t.smaller : t.bigger}
+            aria-label={engaged ? t.smaller : t.bigger}
             onClick={(event) => {
               event.stopPropagation();
               setEngaged(!engagedRef.current);
@@ -465,8 +526,8 @@ function InterviewChatContent() {
           <button
             type="button"
             className={`${styles.icon} ${styles.close}`}
-            title="Close the chat"
-            aria-label="Close the chat"
+            title={t.close}
+            aria-label={t.close}
             onClick={(event) => {
               event.stopPropagation();
               close();
@@ -490,8 +551,8 @@ function InterviewChatContent() {
             <Face />
             <div className={styles.stack}>
               <div className={styles.bubble}>
-                <span className={styles.sr}>Abdallah AI: </span>
-                {WELCOME}
+                <span className={styles.sr}>{t.assistant}</span>
+                {t.welcome}
               </div>
             </div>
           </li>
@@ -499,7 +560,7 @@ function InterviewChatContent() {
             message.role === "user" ? (
               <li key={index} className={`${styles.row} ${styles.me}`}>
                 <p className={styles.mine}>
-                  <span className={styles.sr}>You: </span>
+                  <span className={styles.sr}>{t.you}</span>
                   {message.content}
                 </p>
               </li>
@@ -508,12 +569,12 @@ function InterviewChatContent() {
                 <Face />
                 <div className={styles.stack}>
                   <div className={styles.bubble}>
-                    <span className={styles.sr}>Abdallah AI: </span>
+                    <span className={styles.sr}>{t.assistant}</span>
                     <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdown}>
                       {message.content}
                     </ReactMarkdown>
                   </div>
-                  <Places markdown={message.content} onGo={go} />
+                  <Places markdown={message.content} onGo={go} t={t} />
                 </div>
               </li>
             ),
@@ -521,7 +582,7 @@ function InterviewChatContent() {
           {waiting && (
             <li className={`${styles.row} ${styles.bot}`}>
               <Face />
-              <div className={`${styles.bubble} ${styles.typing}`} role="status" aria-label="Abdallah AI is typing">
+              <div className={`${styles.bubble} ${styles.typing}`} role="status" aria-label={t.typing}>
                 <i />
                 <i />
                 <i />
@@ -532,19 +593,19 @@ function InterviewChatContent() {
 
         {error && (
           <div className={styles.fault} role="alert">
-            <b>That didn’t go through</b>
+            <b>{t.failed}</b>
             <p>{error}</p>
             <button type="button" onClick={() => void send(failedQuestion, true)}>
-              Try again
+              {t.retry}
             </button>
           </div>
         )}
 
         {messages.length === 0 && (
           <div className={styles.starters}>
-            <p>Not sure where to start?</p>
+            <p>{t.startHere}</p>
             <div>
-              {STARTERS.map((prompt) => (
+              {t.starters.map((prompt) => (
                 <button type="button" key={prompt} onClick={() => void send(prompt)}>
                   {prompt}
                 </button>
@@ -572,26 +633,26 @@ function InterviewChatContent() {
             }}
             onKeyDown={onComposerKeyDown}
             rows={1}
-            placeholder="Ask anything about Abdallah…"
-            aria-label="Your question for Abdallah AI"
+            placeholder={t.placeholder}
+            aria-label={t.inputLabel}
           />
-          <button type="submit" disabled={!input.trim() || loading} aria-label="Send">
+          <button type="submit" disabled={!input.trim() || loading} aria-label={t.send}>
             <ArrowUp size={18} aria-hidden="true" />
           </button>
         </div>
         <p className={styles.hint}>
-          <span>Enter to send · Shift + Enter for a new line</span>
-          <span>Answers are AI-generated</span>
+          <span>{t.keys}</span>
+          <span>{t.disclaimer}</span>
         </p>
       </form>
     </aside>
   );
 }
 
-export function InterviewChat() {
+export function InterviewChat({ lang = "en" }: { lang?: Lang }) {
   return (
-    <ChatErrorBoundary>
-      <InterviewChatContent />
+    <ChatErrorBoundary t={TEXT[lang]}>
+      <InterviewChatContent lang={lang} />
     </ChatErrorBoundary>
   );
 }

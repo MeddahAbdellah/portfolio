@@ -1,0 +1,92 @@
+---
+// The portfolio page in one language: the schematic, with the chat beside it.
+// Rendered in English at / (src/pages/index.astro) and in French at /fr/ (src/pages/fr/index.astro).
+import { InterviewChat } from "@/components/interview-chat";
+import PalettePicker from "@/components/palette-picker.astro";
+import Schematic from "@/components/schematic/schematic.astro";
+import "@/components/schematic/schematic.css";
+import "@/styles/palettes.css";
+import { SEO } from "astro-seo";
+import SpeedInsights from "@vercel/speed-insights/astro";
+
+interface Props {
+  lang: "en" | "fr";
+}
+
+const { lang } = Astro.props;
+// The palette for the whole page and its chat: blueprint, forest, clay, plum or carbon
+// (src/styles/palettes.css). In development, a picker in the bottom-left corner tries the others.
+const palette = "carbon";
+const site = "https://www.meddahabdallah.pro";
+const pages = { en: `${site}/`, fr: `${site}/fr/` };
+const meta = {
+  en: {
+    title: "Meddah Abdallah — Software engineer",
+    description: "Abdallah is a software engineer at Sanofi and the founder of Alethio. See the work behind each skill, or ask his AI assistant anything about his experience.",
+    locale: "en_US",
+  },
+  fr: {
+    title: "Meddah Abdallah — Ingénieur logiciel",
+    description: "Abdallah est ingénieur logiciel chez Sanofi et fondateur d’Alethio. Découvrez le travail derrière chaque compétence, ou posez vos questions à son assistant IA.",
+    locale: "fr_FR",
+  },
+}[lang];
+---
+
+<!doctype html>
+<html lang={lang} data-palette={palette}>
+  <head>
+    {
+      import.meta.env.DEV && (
+        <script is:inline>
+          try {
+            const palette = localStorage.getItem("palette");
+            if (palette) document.documentElement.dataset.palette = palette;
+          } catch {}
+        </script>
+      )
+    }
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111114" />
+    <SEO
+      title={meta.title}
+      description={meta.description}
+      canonical={pages[lang]}
+      languageAlternates={[
+        { href: pages.en, hrefLang: "en" },
+        { href: pages.fr, hrefLang: "fr" },
+        { href: pages.en, hrefLang: "x-default" },
+      ]}
+      openGraph={{
+        basic: {
+          title: meta.title,
+          type: "website",
+          image: `${site}/logo.png`,
+          url: pages[lang],
+        },
+        optional: {
+          description: meta.description,
+          locale: meta.locale,
+          localeAlternate: [lang === "en" ? "fr_FR" : "en_US"],
+        },
+      }}
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <div class="paper" id="paper"><Schematic lang={lang} /></div>
+      <InterviewChat client:load lang={lang} />
+    </div>
+    {import.meta.env.DEV && <PalettePicker />}
+    <SpeedInsights />
+  </body>
+</html>

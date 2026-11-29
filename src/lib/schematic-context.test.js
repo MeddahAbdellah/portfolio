@@ -100,3 +100,67 @@ test("tells the agent to link answers to the parts of the page they draw on", ()
   assert.match(INTERVIEWER_SYSTEM_PROMPT, /\[the shared agent he built at Sanofi\]\(#s-agent\)/);
   assert.match(INTERVIEWER_SYSTEM_PROMPT, /never invent one/);
 });
+
+test("tells the agent to mark every figure, link every place it names, and stay short", () => {
+  assert.match(INTERVIEWER_SYSTEM_PROMPT, /Every time you state a figure from the page, say how it is known/);
+  assert.match(INTERVIEWER_SYSTEM_PROMPT, /never drop the mark/);
+  assert.match(INTERVIEWER_SYSTEM_PROMPT, /Link each company, case or hiring need the first time you mention it/);
+  assert.match(INTERVIEWER_SYSTEM_PROMPT, /\[Alethio\]\(#alethio\)/);
+  assert.match(INTERVIEWER_SYSTEM_PROMPT, /Stay under 120 words unless the visitor asks for more detail/);
+});
+
+test("adds roles he fits, each wired only to evidence the page already holds", () => {
+  const roles = NEEDS.filter((need) => need.g === 0).map((need) => need.id);
+  assert.deepEqual(roles, ["end-to-end", "ai-engineer", "solutions", "founding", "full-stack"]);
+  const anchors = new Set([...SCHEMATIC_HTML.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id));
+  for (const need of NEEDS) {
+    if (need.g === 0) assert.ok(Object.keys(need.p).length >= 2, `${need.id} is wired to at least two jobs`);
+    for (const [roleId, proofs] of Object.entries(need.p)) {
+      assert.ok(ROLES.some((role) => role.id === roleId), `${need.id}: ${roleId} is a job on the board`);
+      for (const [title, , mark, label, anchor] of proofs) {
+        assert.ok(anchors.has(anchor), `${need.id}: “${title}” points to #${anchor}, which exists`);
+        assert.equal(Boolean(mark), Boolean(label), `${need.id}: “${title}” has both or neither of mark and label`);
+      }
+    }
+  }
+});
+
+test("the French page mirrors the English one: same ids, classes, board and anchors", async () => {
+  const fr = await import("./schematic-content.fr.js");
+  const ids = (html) => [...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id);
+  const classes = (html) => [...html.matchAll(/class="([^"]+)"/g)].map(([, value]) => value);
+  const shape = (content) => content.NEEDS.map((need) => [need.id, need.g, Object.entries(need.p).map(([role, proofs]) => [role, proofs.map((proof) => [proof[2], proof[4]])])]);
+  assert.deepEqual(ids(fr.SCHEMATIC_HTML), ids(SCHEMATIC_HTML));
+  assert.deepEqual(classes(fr.SCHEMATIC_HTML), classes(SCHEMATIC_HTML));
+  assert.deepEqual(shape(fr), shape({ NEEDS }));
+  assert.deepEqual(fr.ROLES.map((role) => [role.id, role.g, role.a]), ROLES.map((role) => [role.id, role.g, role.a]));
+  assert.equal(fr.NEED_GROUPS.length, 4);
+  assert.ok(fr.BOARD_TEXT.one && fr.BOARD_TEXT.other);
+  assert.doesNotMatch(buildSchematicContext(fr.SCHEMATIC_HTML), /<\/?[a-z][^>]*>/i);
+});
+
+test("the French text follows French typography", async () => {
+  const fr = await import("./schematic-content.fr.js");
+  const text = [fr.SCHEMATIC_HTML.replace(/<[^>]*>/g, " "), JSON.stringify(fr.NEEDS), JSON.stringify(fr.ROLES)].join(" ");
+  assert.doesNotMatch(text, /\S [:;?!%]/, "no ordinary space before : ; ? ! or %");
+  assert.doesNotMatch(text, /\d \d{3}(?!\d)/, "thousands use a narrow no-break space");
+  assert.doesNotMatch(text, /'/, "apostrophes are typographic");
+  assert.match(text, /3 000/);
+});
+
+test("shows the open-source contributions: Angular async redirects and Chromium, both from Padoa", async () => {
+  const fr = await import("./schematic-content.fr.js");
+  for (const html of [SCHEMATIC_HTML, fr.SCHEMATIC_HTML]) {
+    const section = html.slice(html.indexOf('id="open-source"'), html.indexOf('id="citron"'));
+    assert.match(section, /id="s-angular"/);
+    assert.match(section, /id="s-ble"/, "the Chromium case moved into the open-source section");
+    assert.match(section, /Angular/);
+  }
+  const oss = NEEDS.find((need) => need.id === "oss");
+  assert.equal(oss.g, 3);
+  assert.deepEqual(oss.p.padoa.map((proof) => proof[4]), ["s-angular", "s-ble"]);
+  assert.ok(schematicAnchors().includes("open-source"));
+  assert.match(SCHEMATIC_CONTEXT, /## Open-source contributions \{#open-source\}/);
+  assert.match(SCHEMATIC_CONTEXT, /### Async redirects in Angular’s router, because Padoa needed them \{#s-angular\}/);
+  assert.match(INTERVIEWER_SYSTEM_PROMPT, /Open-source contributions section covers async redirects in Angular's router/);
+});
