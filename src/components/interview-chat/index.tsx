@@ -1,166 +1,597 @@
-import { Component, useEffect, useRef, useState } from "react";
-import type { ErrorInfo, FormEvent, KeyboardEvent, ReactNode } from "react";
-import { ArrowUp, Briefcase, Code2, Github, Linkedin, LockKeyhole, Phone, RotateCcw, Sparkles, X } from "lucide-react";
+import { Component, useCallback, useEffect, useRef, useState } from "react";
+import type { ErrorInfo, FormEvent, KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from "react";
+import { ArrowUp, ArrowUpLeft, ChevronsLeft, ChevronsRight, RotateCcw, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import type { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import styles from "./interview-chat.module.css";
 
 type Message = { role: "user" | "assistant"; content: string };
-type Language = "en" | "fr";
+type Go = (event: ReactMouseEvent<HTMLElement>, id: string) => void;
 
 const LOG_PREFIX = "[AskAbdallah]";
-const printable = (details?: Record<string, unknown>) => details ? JSON.stringify(details) : "";
+const printable = (details?: Record<string, unknown>) => (details ? JSON.stringify(details) : "");
 const log = (event: string, details?: Record<string, unknown>) => console.info(`${LOG_PREFIX} ${event} ${printable(details)}`);
 const logWarning = (event: string, details?: Record<string, unknown>) => console.warn(`${LOG_PREFIX} ${event} ${printable(details)}`);
 const logError = (event: string, details: Record<string, unknown>) => console.error(`${LOG_PREFIX} ${event} ${printable(details)}`);
 
-const copy = {
-  en: {
-    welcome: "Hi, I’m Abdallah’s AI portfolio. Interview him about his experience, technical decisions, leadership, and the systems he has built.",
-    prompts: ["Present your career path.", "Tell me about an AI system you took to production.", "How do you approach frontend architecture at scale?", "Describe a difficult technical decision you made.", "How do you lead and mentor engineering teams?", "Why should we hire you?"],
-    available: "Available for opportunities", role: "Senior Fullstack & AI Engineer building production-grade AI, cloud, web, and distributed systems.",
-    years: "8+ years", open: "Open to work", experience: "EXPERIENCE", resume: "View résumé", interview: "Interview Abdallah’s AI",
-    subtitle: "Professional experience and technical work", newChat: "New chat", chatLabel: "Interview chat", suggestions: "TRY ASKING",
-    you: "YOU", placeholder: "Ask Abdallah an interview question…", inputLabel: "Your interview question", send: "Send question",
-    privacy: "Privacy-first: personal details are never shared", keyboard: "Enter to send · Shift + Enter for a new line",
-    footer: "AI-generated portfolio summaries may occasionally be incomplete.", retry: "Try again", language: "Choose language",
-    careerCta: "View experience", closeCareer: "Close experience timeline",
-    errors: { timeout: "The interview assistant timed out. Please try again.", unavailable: "The interview assistant is temporarily unavailable.", invalid: "The interview assistant returned an invalid response.", empty: "The interview assistant returned an empty response.", generic: "Something went wrong. Please try again." },
-  },
-  fr: {
-    welcome: "Bonjour, je suis le portfolio IA d’Abdallah. Interrogez-moi sur son expérience, ses décisions techniques, son leadership et les systèmes qu’il a conçus.",
-    prompts: ["Présentez votre parcours professionnel.", "Parlez-moi d’un système d’IA mis en production.", "Comment abordez-vous l’architecture frontend à grande échelle ?", "Décrivez une décision technique difficile.", "Comment dirigez-vous et accompagnez-vous les équipes ?", "Pourquoi devrions-nous vous recruter ?"],
-    available: "Disponible pour de nouvelles opportunités", role: "Ingénieur Fullstack & IA senior, spécialisé dans les systèmes IA, cloud, web et distribués en production.",
-    years: "8+ ans", open: "Disponible", experience: "EXPÉRIENCE", resume: "Voir le CV", interview: "Interrogez l’IA d’Abdallah",
-    subtitle: "Expérience professionnelle et réalisations techniques", newChat: "Nouvelle discussion", chatLabel: "Discussion d’entretien", suggestions: "SUGGESTIONS",
-    you: "VOUS", placeholder: "Posez une question d’entretien sur Abdallah…", inputLabel: "Votre question d’entretien", send: "Envoyer la question",
-    privacy: "Confidentialité : les données personnelles ne sont jamais partagées", keyboard: "Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne",
-    footer: "Les résumés générés par l’IA peuvent parfois être incomplets.", retry: "Réessayer", language: "Choisir la langue",
-    careerCta: "Voir le parcours", closeCareer: "Fermer le parcours professionnel",
-    errors: { timeout: "L’assistant a mis trop de temps à répondre. Veuillez réessayer.", unavailable: "L’assistant est temporairement indisponible.", invalid: "L’assistant a renvoyé une réponse invalide.", empty: "L’assistant a renvoyé une réponse vide.", generic: "Une erreur est survenue. Veuillez réessayer." },
-  },
-} as const;
+// Written for visitors who have not read anything yet.
+const WELCOME = "Hi, I’m Abdallah’s AI assistant. Ask me anything about his experience, projects or skills. I’ll answer in a few lines and scroll the page to the work that shows it.";
+const STARTERS = [
+  "Who is Abdallah, in 30 seconds?",
+  "What has he built with AI?",
+  "What’s his most impressive result?",
+  "Has he led engineering teams?",
+  "How does he work with users?",
+];
+const ERRORS = {
+  timeout: "The assistant timed out. Please try again.",
+  unavailable: "The assistant is temporarily unavailable.",
+  invalid: "The assistant returned an invalid response.",
+  empty: "The assistant returned an empty response.",
+  generic: "Something went wrong. Please try again.",
+};
+
+// Matches the shell breakpoint in schematic.css: below it the chat is a bottom bar that opens into a sheet.
+const PHONE = "(max-width: 860px)";
+// Slightly longer than the column's width transition in interview-chat.module.css.
+const RESIZE_MS = 520;
+
+const isPhone = () => window.matchMedia(PHONE).matches;
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const decode = (value: string) => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
+
+/** True when an id is a place on the page: a case, a company's section, or a hiring need. */
+const onPage = (id: string) => Boolean(id && (document.getElementById(id) || document.getElementById(`need-${id}`)));
+
+/** The places on the page an answer links to, in order of first mention. */
+function linkedPlaces(markdown: string): string[] {
+  const ids: string[] = [];
+  for (const match of markdown.matchAll(/\]\(#([^)\s]+)\)/g)) {
+    const id = decode(match[1] ?? "");
+    if (!ids.includes(id) && onPage(id)) ids.push(id);
+  }
+  return ids;
+}
+
+/** A short label for a place on the page, such as “Sanofi: A shared agent that…” or a skill. */
+function placeLabel(id: string): string {
+  const target = document.getElementById(id);
+  if (!target) return `Skill: ${document.getElementById(`need-${id}`)?.textContent?.trim() ?? id}`;
+  if (id === "top") return "Top of the page";
+  const isCase = target.matches("article");
+  const owner = (isCase ? target.parentElement : target)?.closest("section.co[id], .pairg > div[id]");
+  const company = owner?.querySelector(".coh h2")?.textContent?.trim();
+  const title = isCase ? target.querySelector(":scope > h3")?.textContent?.trim() : undefined;
+  return [company, title].filter(Boolean).join(": ") || id;
+}
+
+/**
+ * Shows a place on the page. A case or a company's section scrolls into view; a case also takes the
+ * highlighter across its title, and the URL follows without adding history. A hiring need opens in
+ * “What are you hiring for?” through the URL hash, and that panel comes into view.
+ * Returns the element now in view, to hold still if the columns resize.
+ */
+function showOnPage(id: string, smooth: boolean): Element | null {
+  const target = document.getElementById(id);
+  if (target) {
+    document.querySelectorAll(".cited").forEach((element) => element.classList.remove("cited"));
+    if (target.matches("article")) target.classList.add("cited");
+    if (window.location.hash.slice(1) !== id) history.replaceState(history.state, "", `#${id}`);
+  } else if (document.getElementById(`need-${id}`)) {
+    if (window.location.hash.slice(1) !== id) window.location.hash = id;
+  } else {
+    return null;
+  }
+  const anchor = target ?? document.getElementById("board");
+  anchor?.scrollIntoView({ block: "start", behavior: smooth && !reducedMotion() ? "smooth" : "auto" });
+  return anchor;
+}
+
+/** Follows a link inside the page the way the browser would, for clicks made while the chat is wide. */
+function followLink(id: string): Element | null {
+  if (!onPage(id)) return null;
+  if (window.location.hash.slice(1) !== id) window.location.hash = id;
+  const anchor = document.getElementById(id) ?? document.getElementById("board");
+  anchor?.scrollIntoView({ block: "start" });
+  return anchor;
+}
+
+/** The page element nearest the top of the screen, i.e. what the reader is looking at. */
+function readingAnchor(): Element | null {
+  const paper = document.getElementById("paper");
+  if (!paper) return null;
+  const box = paper.getBoundingClientRect();
+  for (let y = 40; y < window.innerHeight * 0.6; y += 30) {
+    for (const fraction of [0.3, 0.55]) {
+      const element = document.elementFromPoint(box.left + box.width * fraction, y);
+      if (element && element !== paper && paper.contains(element) && element.getBoundingClientRect().height < window.innerHeight * 0.4) return element;
+    }
+  }
+  return null;
+}
+
+/** Chips under an answer for each part of the page it mentions, so the visitor can jump there. */
+function Places({ markdown, onGo }: { markdown: string; onGo: Go }) {
+  const ids = linkedPlaces(markdown);
+  if (!ids.length) return null;
+  return (
+    <div className={styles.places}>
+      <span className={styles.placesLabel}>On this page</span>
+      {ids.map((id) => {
+        const label = placeLabel(id);
+        return (
+          <button type="button" key={id} className={styles.jump} title={label} onClick={(event) => onGo(event, id)}>
+            <ArrowUpLeft size={14} aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The assistant's avatar: Abdallah's initial on the theme's accent disc. */
+function Face({ className = "" }: { className?: string | undefined }) {
+  return (
+    <span className={`${styles.face} ${className}`} aria-hidden="true">
+      A
+    </span>
+  );
+}
 
 class ChatErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   override state = { error: null as Error | null };
-  static getDerivedStateFromError(error: Error) { return { error }; }
-  override componentDidCatch(error: Error, info: ErrorInfo) { logError("React render failure", { name: error.name, message: error.message, stack: error.stack, componentStack: info.componentStack }); }
-  override render() { return this.state.error ? <main className={styles.shell}><section className={styles.fatal} role="alert"><div className={styles.botAvatar}><Code2 size={18} /></div><p className={styles.eyebrow}>INTERVIEW CHAT ERROR</p><h1>The chat hit an unexpected browser error.</h1><p>The details were written to the developer console with the <code>{LOG_PREFIX}</code> prefix.</p><button onClick={() => window.location.reload()}>Reload the chat</button></section></main> : this.props.children; }
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  override componentDidCatch(error: Error, info: ErrorInfo) {
+    logError("React render failure", { name: error.name, message: error.message, stack: error.stack, componentStack: info.componentStack });
+  }
+  override render() {
+    return this.state.error ? (
+      <aside className={styles.chat} aria-label="Chat with Abdallah AI">
+        <div className={styles.fault} role="alert">
+          <b>The chat hit a browser error</b>
+          <p>
+            Details are in the developer console under <code>{LOG_PREFIX}</code>.
+          </p>
+          <button type="button" onClick={() => window.location.reload()}>
+            Reload the page
+          </button>
+        </div>
+      </aside>
+    ) : (
+      this.props.children
+    );
+  }
 }
 
-const career = [
-  { period: "2025 — Present", periodFr: "2025 — Aujourd’hui", role: "Senior Fullstack & AI Engineer", roleFr: "Ingénieur Fullstack & IA senior", company: "Sanofi · Freelance", logo: "/company-logos/sanofi.svg" },
-  { period: "2024 — 2025", role: "Senior Fullstack Engineer", roleFr: "Ingénieur Fullstack senior", company: "Padoa · Freelance", logo: "/company-logos/padoa.svg" },
-  { period: "2024", role: "Senior Fullstack & AI Engineer", roleFr: "Ingénieur Fullstack & IA senior", company: "Engie Digital · Freelance", logo: "/company-logos/engie.svg" },
-  { period: "2023 — 2024", role: "Lead Software Engineer", roleFr: "Lead Software Engineer", company: "Citron", logo: "/company-logos/citron.svg" },
-  { period: "2020 — 2023", role: "Fullstack Engineer", roleFr: "Ingénieur Fullstack", company: "Padoa", logo: "/company-logos/padoa.svg" },
-  { period: "2018 — 2020", role: "Embedded IoT Devices Engineer", roleFr: "Ingénieur systèmes embarqués IoT", company: "Ursum", logo: "/company-logos/ursum.svg" },
-];
-
-function MessageText({ children }: { children: string }) { return <ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown>; }
-
 function InterviewChatContent() {
-  const [language, setLanguageState] = useState<Language>("en");
-  const t = copy[language];
-  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", content: copy.en.welcome }]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [failedQuestion, setFailedQuestion] = useState("");
-  const [careerOpen, setCareerOpen] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const [engaged, setEngagedState] = useState(false);
+  const engagedRef = useRef(false);
+  const pinRun = useRef(0);
+  const resizeEnds = useRef(0);
+  const asideRef = useRef<HTMLElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const followLog = useRef(true);
 
-  useEffect(() => { const saved = localStorage.getItem("portfolio-language"); if (saved === "fr") changeLanguage("fr"); }, []);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, loading]);
+  const stopPinning = useCallback(() => {
+    pinRun.current += 1;
+    document.documentElement.classList.remove("pinning");
+  }, []);
+
+  /**
+   * Holds `anchor` at the same height on screen while the columns resize, so the reader keeps their
+   * place. The reader scrolling (wheel, touch or keys) takes over at once.
+   */
+  const pin = useCallback(
+    (anchor: Element, top: number) => {
+      const run = ++pinRun.current;
+      const root = document.documentElement;
+      root.classList.add("pinning");
+      const until = performance.now() + RESIZE_MS;
+      const inputs = ["wheel", "touchstart", "keydown"] as const;
+      const release = () => {
+        if (run === pinRun.current) stopPinning();
+      };
+      const finish = () => inputs.forEach((type) => window.removeEventListener(type, release));
+      inputs.forEach((type) => window.addEventListener(type, release, { passive: true }));
+      const step = () => {
+        if (run !== pinRun.current) return finish();
+        const drift = anchor.getBoundingClientRect().top - top;
+        if (Math.abs(drift) >= 1) window.scrollBy(0, drift);
+        if (performance.now() < until) return requestAnimationFrame(step);
+        root.classList.remove("pinning");
+        return finish();
+      };
+      requestAnimationFrame(step);
+    },
+    [stopPinning],
+  );
+
+  /** Talking to the chat gives it half the screen; going back to the page gives it a quarter. */
+  const setEngaged = useCallback(
+    (next: boolean, anchor?: Element | null) => {
+      if (engagedRef.current === next) return;
+      engagedRef.current = next;
+      setEngagedState(next);
+      const phone = isPhone();
+      const pinned = phone ? null : anchor === undefined ? readingAnchor() : anchor;
+      const top = pinned?.getBoundingClientRect().top;
+      document.documentElement.dataset["chat"] = next ? "open" : "idle";
+      if (!phone) resizeEnds.current = performance.now() + RESIZE_MS;
+      if (pinned && top !== undefined) pin(pinned, top);
+    },
+    [pin],
+  );
+
   useEffect(() => {
-    if (!careerOpen) return;
-    const closeOnEscape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") setCareerOpen(false); };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [careerOpen]);
+    const aside = asideRef.current;
+    if (!aside) return;
+    // composedPath() is recorded at dispatch, so it still holds the chat when React has already
+    // re-rendered the clicked element away (a starter question disappears once it is sent).
+    const inChat = (event: Event) => event.composedPath().includes(aside);
+    // Controls marked data-chat-keep (the dev theme picker) leave the chat's size alone.
+    const kept = (event: Event) => event.composedPath().some((node) => node instanceof Element && node.hasAttribute("data-chat-keep"));
+    const onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (inChat(event)) {
+        setEngaged(true);
+        return;
+      }
+      if (!engagedRef.current || isPhone() || kept(event)) return;
+      // Someone selecting text on the page wants it to hold still.
+      if (window.getSelection()?.isCollapsed === false) return;
+      const element = target instanceof Element ? target : target.parentElement;
+      // A link within the page (a proof, a company, “back to the top”) jumps elsewhere:
+      // follow it now and hold its destination still, rather than the link left behind.
+      const href = element?.closest('a[href^="#"]')?.getAttribute("href");
+      const destination = href && !event.defaultPrevented ? decode(href.slice(1)) : "";
+      if (destination && onPage(destination)) {
+        event.preventDefault();
+        setEngaged(false, followLink(destination));
+        return;
+      }
+      const small = element && element.isConnected && element.getBoundingClientRect().height < window.innerHeight * 0.4;
+      setEngaged(false, small ? element : undefined);
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const keyboard = target.matches(":focus-visible");
+      if (inChat(event)) {
+        if (keyboard || target === inputRef.current) setEngaged(true);
+      } else if (keyboard && engagedRef.current && !isPhone() && !kept(event)) {
+        setEngaged(false, target);
+      }
+    };
+    document.addEventListener("click", onClick);
+    document.addEventListener("focusin", onFocusIn);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("focusin", onFocusIn);
+    };
+  }, [setEngaged]);
 
-  function changeLanguage(next: Language) {
-    setLanguageState(next); setMessages([{ role: "assistant", content: copy[next].welcome }]); setInput(""); setError(""); setFailedQuestion("");
-    document.documentElement.lang = next; localStorage.setItem("portfolio-language", next);
+  useEffect(() => {
+    const element = logRef.current;
+    if (element && followLog.current) element.scrollTop = element.scrollHeight;
+  }, [messages, loading, error]);
+
+  useEffect(() => {
+    const element = inputRef.current;
+    if (!element) return;
+    // Grow with what is typed; an empty box keeps its one-line height whatever the placeholder does.
+    element.style.height = "";
+    if (input) element.style.height = `${Math.min(element.scrollHeight, 160)}px`;
+  }, [input]);
+
+  function close() {
+    setEngaged(false);
+    inputRef.current?.blur();
   }
 
-  async function send(question = input) {
-    const content = question.trim(); if (!content || loading) return;
+  /** A link or chip in an answer: show that part of the page and give the page more room. */
+  const go: Go = (event, id) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!onPage(id)) return;
+    if (isPhone()) {
+      close();
+      requestAnimationFrame(() => showOnPage(id, false));
+    } else {
+      setEngaged(false, showOnPage(id, false));
+    }
+  };
+
+  const markdown: Components = {
+    a: ({ href, children }) =>
+      href?.startsWith("#") ? (
+        <a href={href} className={styles.place} onClick={(event) => go(event, decode(href.slice(1)))}>
+          {children}
+        </a>
+      ) : (
+        <a href={href} target="_blank" rel="noreferrer">
+          {children}
+        </a>
+      ),
+  };
+
+  async function send(question = input, retrying = false) {
+    const content = question.trim();
+    if (!content || loading) return;
     const startedAt = performance.now();
-    const next = [...messages, { role: "user" as const, content }];
-    setMessages(next); setInput(""); setError(""); setFailedQuestion(""); setLoading(true);
-    log("Sending interview question", { messageCount: next.length, questionLength: content.length, language });
+    const base = retrying && messages.at(-1)?.role === "user" ? messages.slice(0, -1) : messages;
+    const next: Message[] = [...base, { role: "user", content }];
+    followLog.current = true;
+    setEngaged(true);
+    setMessages(next);
+    setInput("");
+    setError("");
+    setFailedQuestion("");
+    setLoading(true);
+    log("Sending interview question", { messageCount: next.length, questionLength: content.length });
     try {
-      const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next, language }) });
+      const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next }) });
       const requestId = response.headers.get("x-request-id");
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         const serverError = typeof data.error === "string" ? data.error : "";
-        throw new Error(response.status === 504 ? t.errors.timeout : language === "fr" ? t.errors.unavailable : serverError || t.errors.unavailable);
+        throw new Error(response.status === 504 ? ERRORS.timeout : serverError || ERRORS.unavailable);
       }
-      if (!response.body) throw new Error(t.errors.invalid);
-      const reader = response.body.getReader(); const decoder = new TextDecoder(); let buffer = ""; let answer = ""; let chunkCount = 0; let receivedDone = false; let firstDeltaAt: number | undefined;
+      if (!response.body) throw new Error(ERRORS.invalid);
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let answer = "";
+      let chunkCount = 0;
+      let receivedDone = false;
+      let shown = false;
+      let firstDeltaAt: number | undefined;
       while (true) {
         const { done, value } = await reader.read();
         if (value) chunkCount += 1;
         buffer += decoder.decode(value, { stream: !done });
-        const lines = buffer.split("\n"); buffer = done ? "" : lines.pop() || "";
+        const lines = buffer.split("\n");
+        buffer = done ? "" : lines.pop() || "";
         for (const line of lines) {
           if (!line.trim()) continue;
           const event = JSON.parse(line) as { type: "delta" | "error" | "done"; delta?: string; error?: string };
-          if (event.type === "error") throw new Error(language === "fr" ? (event.error?.includes("timed out") ? t.errors.timeout : t.errors.unavailable) : event.error || t.errors.unavailable);
+          if (event.type === "error") throw new Error(event.error || ERRORS.unavailable);
           if (event.type === "done") receivedDone = true;
-          if (event.type === "delta" && event.delta) { firstDeltaAt ??= performance.now(); answer += event.delta; setMessages([...next, { role: "assistant", content: answer }]); }
+          if (event.type === "delta" && event.delta) {
+            firstDeltaAt ??= performance.now();
+            answer += event.delta;
+            setMessages([...next, { role: "assistant", content: answer }]);
+            // As soon as the answer links its first part of the page, scroll the page there,
+            // once the columns have finished resizing so the target holds its position.
+            const [first] = shown ? [] : linkedPlaces(answer);
+            if (first) {
+              shown = true;
+              window.setTimeout(() => {
+                stopPinning();
+                showOnPage(first, true);
+              }, Math.max(0, resizeEnds.current - performance.now()));
+            }
+          }
         }
         if (done) break;
       }
-      if (!answer.trim()) throw new Error(t.errors.empty);
+      if (!answer.trim()) throw new Error(ERRORS.empty);
       if (!receivedDone) logWarning("Chat stream closed after output without a done marker", { requestId, outputLength: answer.length, chunkCount });
-      log("Chat stream completed", { requestId, receivedDone, outputLength: answer.length, chunkCount, timeToFirstDeltaMs: firstDeltaAt ? Math.round(firstDeltaAt - startedAt) : undefined, durationMs: Math.round(performance.now() - startedAt) });
+      log("Chat stream completed", {
+        requestId,
+        receivedDone,
+        outputLength: answer.length,
+        chunkCount,
+        timeToFirstDeltaMs: firstDeltaAt ? Math.round(firstDeltaAt - startedAt) : undefined,
+        durationMs: Math.round(performance.now() - startedAt),
+      });
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : t.errors.generic;
+      const message = cause instanceof Error ? cause.message : ERRORS.generic;
       logError("Interview request failed", { name: cause instanceof Error ? cause.name : "UnknownError", message, durationMs: Math.round(performance.now() - startedAt) });
-      setMessages(next); setFailedQuestion(content); setError(message);
-    } finally { setLoading(false); }
+      setMessages(next);
+      setFailedQuestion(content);
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }
+  function reset() {
+    setMessages([]);
+    setError("");
+    setFailedQuestion("");
+    followLog.current = true;
+  }
 
-  return <main className={styles.shell}>
-    <header className={styles.header}>
-      <a className={styles.brand} href="/" aria-label="Meddah Abdallah home"><span className={styles.mark}><span>MA</span></span><span>Meddah Abdallah</span><span className={styles.beta}>AI PORTFOLIO</span></a>
-      <nav className={styles.nav} aria-label="Profile links">
-        <span className={styles.available}><i /> {t.available}</span>
-        <div className={styles.language} role="group" aria-label={t.language}>
-          <button className={language === "en" ? styles.activeLanguage : ""} onClick={() => changeLanguage("en")} aria-label="English" aria-pressed={language === "en"}>🇬🇧</button>
-          <button className={language === "fr" ? styles.activeLanguage : ""} onClick={() => changeLanguage("fr")} aria-label="Français" aria-pressed={language === "fr"}>🇫🇷</button>
+  function onComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      void send();
+    }
+  }
+
+  function onPanelKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape" && engagedRef.current) {
+      event.preventDefault();
+      if (isPhone()) close();
+      else setEngaged(false);
+    }
+  }
+
+  const waiting = loading && messages.at(-1)?.role === "user";
+
+  return (
+    <aside ref={asideRef} className={styles.chat} aria-label="Chat with Abdallah AI" onKeyDown={onPanelKeyDown}>
+      <header className={styles.top}>
+        <Face className={styles.big} />
+        <div className={styles.who}>
+          <h2 className={styles.title}>Abdallah AI</h2>
+          <p className={styles.status}>Ask me about his work</p>
         </div>
-        <a href="https://github.com/MeddahAbdellah" target="_blank" rel="noreferrer"><Github size={17} /> <span>GitHub</span></a><a href="https://www.linkedin.com/in/meddahabdallah/" target="_blank" rel="noreferrer"><Linkedin size={17} /> <span>LinkedIn</span></a><a className={styles.phoneLink} href="tel:+33769238622" aria-label="Call Abdallah at 0769238622"><Phone size={17} /> <span>0769238622</span></a>
-      </nav>
-    </header>
-    <section className={styles.workspace}>
-      {careerOpen && <button className={styles.drawerBackdrop} onClick={() => setCareerOpen(false)} aria-label={t.closeCareer} />}
-      <aside className={`${styles.profile} ${careerOpen ? styles.profileOpen : ""}`} aria-hidden={!careerOpen ? undefined : false}>
-        <button className={styles.closeProfile} onClick={() => setCareerOpen(false)} aria-label={t.closeCareer}><X size={19} /></button>
-        <p className={styles.role}>{t.role}</p><div className={styles.meta}><span>Paris, France</span><span>{t.years}</span><span>{t.open}</span></div><div className={styles.rule} /><p className={styles.timelineLabel}>{t.experience}</p><ol className={styles.timeline}>{career.map((entry) => <li key={`${entry.company}-${entry.period}`}><img src={entry.logo} alt={`${entry.company} logo`} loading="lazy" /><div><time>{language === "fr" && entry.periodFr ? entry.periodFr : entry.period}</time><strong>{language === "fr" ? entry.roleFr : entry.role}</strong><span>{entry.company}</span></div></li>)}</ol><a className={styles.cv} href="/cv_meddah_abdallah.pdf" target="_blank"><span>{t.resume}</span><ArrowUp size={16} /></a></aside>
-      <section className={styles.chat} aria-label={t.chatLabel}>
-        <div className={styles.chatTop}><div><Sparkles size={16} /><div><strong>{t.interview}</strong><span>{t.subtitle}</span></div></div><button onClick={() => { setMessages([{ role: "assistant", content: t.welcome }]); setError(""); setFailedQuestion(""); }} aria-label={t.newChat}><RotateCcw size={15} /> <span>{t.newChat}</span></button></div>
-        <div className={styles.mobileCareer}>
-          <div className={styles.careerViewport} aria-label={t.experience}>
-            <div className={styles.careerRoll}>{[...career, ...career].map((entry, index) => <div className={styles.careerSlide} key={`${entry.company}-${index}`} aria-hidden={index >= career.length}><img src={entry.logo} alt="" /><div><time>{language === "fr" && entry.periodFr ? entry.periodFr : entry.period}</time><strong>{language === "fr" ? entry.roleFr : entry.role}</strong><span>{entry.company}</span></div></div>)}</div>
+        <div className={styles.tools}>
+          {messages.length > 0 && (
+            <button type="button" className={styles.icon} onClick={reset} title="New chat" aria-label="New chat">
+              <RotateCcw size={17} aria-hidden="true" />
+            </button>
+          )}
+          <button
+            type="button"
+            className={`${styles.icon} ${styles.size}`}
+            title={engaged ? "Make the chat smaller" : "Make the chat bigger"}
+            aria-label={engaged ? "Make the chat smaller" : "Make the chat bigger"}
+            onClick={(event) => {
+              event.stopPropagation();
+              setEngaged(!engagedRef.current);
+            }}
+          >
+            {engaged ? <ChevronsRight size={19} aria-hidden="true" /> : <ChevronsLeft size={19} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            className={`${styles.icon} ${styles.close}`}
+            title="Close the chat"
+            aria-label="Close the chat"
+            onClick={(event) => {
+              event.stopPropagation();
+              close();
+            }}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      <div
+        ref={logRef}
+        className={styles.log}
+        onScroll={() => {
+          const element = logRef.current;
+          if (element) followLog.current = element.scrollHeight - element.scrollTop - element.clientHeight < 60;
+        }}
+      >
+        <ol className={styles.thread} aria-live="polite" aria-busy={loading}>
+          <li className={`${styles.row} ${styles.bot}`}>
+            <Face />
+            <div className={styles.stack}>
+              <div className={styles.bubble}>
+                <span className={styles.sr}>Abdallah AI: </span>
+                {WELCOME}
+              </div>
+            </div>
+          </li>
+          {messages.map((message, index) =>
+            message.role === "user" ? (
+              <li key={index} className={`${styles.row} ${styles.me}`}>
+                <p className={styles.mine}>
+                  <span className={styles.sr}>You: </span>
+                  {message.content}
+                </p>
+              </li>
+            ) : (
+              <li key={index} className={`${styles.row} ${styles.bot}`}>
+                <Face />
+                <div className={styles.stack}>
+                  <div className={styles.bubble}>
+                    <span className={styles.sr}>Abdallah AI: </span>
+                    <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdown}>
+                      {message.content}
+                    </ReactMarkdown>
+                  </div>
+                  <Places markdown={message.content} onGo={go} />
+                </div>
+              </li>
+            ),
+          )}
+          {waiting && (
+            <li className={`${styles.row} ${styles.bot}`}>
+              <Face />
+              <div className={`${styles.bubble} ${styles.typing}`} role="status" aria-label="Abdallah AI is typing">
+                <i />
+                <i />
+                <i />
+              </div>
+            </li>
+          )}
+        </ol>
+
+        {error && (
+          <div className={styles.fault} role="alert">
+            <b>That didn’t go through</b>
+            <p>{error}</p>
+            <button type="button" onClick={() => void send(failedQuestion, true)}>
+              Try again
+            </button>
           </div>
-          <button onClick={() => setCareerOpen(true)} aria-expanded={careerOpen}><Briefcase size={15} /><span>{t.careerCta}</span><ArrowUp size={14} /></button>
+        )}
+
+        {messages.length === 0 && (
+          <div className={styles.starters}>
+            <p>Not sure where to start?</p>
+            <div>
+              {STARTERS.map((prompt) => (
+                <button type="button" key={prompt} onClick={() => void send(prompt)}>
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <form
+        className={styles.composer}
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault();
+          void send();
+        }}
+      >
+        <Face className={styles.barFace} />
+        <div className={styles.field}>
+          <textarea
+            ref={inputRef}
+            value={input}
+            onChange={(event) => {
+              setInput(event.target.value);
+              if (!engagedRef.current) setEngaged(true);
+            }}
+            onKeyDown={onComposerKeyDown}
+            rows={1}
+            placeholder="Ask anything about Abdallah…"
+            aria-label="Your question for Abdallah AI"
+          />
+          <button type="submit" disabled={!input.trim() || loading} aria-label="Send">
+            <ArrowUp size={18} aria-hidden="true" />
+          </button>
         </div>
-        <div className={styles.messages} aria-live="polite">
-          {messages.map((message, index) => <article key={index} className={`${styles.message} ${styles[message.role]}`}>{message.role === "assistant" && <div className={styles.botAvatar}><Code2 size={16} /></div>}<div><span className={styles.speaker}>{message.role === "assistant" ? "ABDALLAH AI" : t.you}</span><div className={styles.messageText}><MessageText>{message.content}</MessageText></div></div></article>)}
-          {messages.length === 1 && <div className={styles.suggestions}><span>{t.suggestions}</span><div>{t.prompts.map((prompt) => <button key={prompt} onClick={() => void send(prompt)}>{prompt}<ArrowUp size={14} /></button>)}</div></div>}
-          {loading && messages.at(-1)?.role === "user" && <article className={`${styles.message} ${styles.assistant}`}><div className={styles.botAvatar}><Code2 size={16} /></div><div className={styles.typing}><i /><i /><i /></div></article>}
-          {error && <p className={styles.error}>{error} <button onClick={() => void send(failedQuestion)}>{t.retry}</button></p>}<div ref={endRef} />
-        </div>
-        <form className={styles.composer} onSubmit={(e: FormEvent) => { e.preventDefault(); void send(); }}><textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKeyDown} placeholder={t.placeholder} rows={1} aria-label={t.inputLabel} /><button type="submit" disabled={!input.trim() || loading} aria-label={t.send}><ArrowUp size={19} /></button><div><span><LockKeyhole size={11} /> {t.privacy}</span><span>{t.keyboard}</span></div></form>
-      </section>
-    </section><footer>{t.footer}</footer>
-  </main>;
+        <p className={styles.hint}>
+          <span>Enter to send · Shift + Enter for a new line</span>
+          <span>Answers are AI-generated</span>
+        </p>
+      </form>
+    </aside>
+  );
 }
 
-export function InterviewChat() { return <ChatErrorBoundary><InterviewChatContent /></ChatErrorBoundary>; }
+export function InterviewChat() {
+  return (
+    <ChatErrorBoundary>
+      <InterviewChatContent />
+    </ChatErrorBoundary>
+  );
+}

@@ -1,6 +1,6 @@
 # Meddah Abdallah — AI portfolio
 
-An AI portfolio that lets a recruiter interview Abdallah about his professional experience, engineering decisions, leadership, and technical work. Repository activity supplements the CV context with current implementation examples.
+Abdallah's career schematic with an assistant beside it. The schematic is drawn like a wiring diagram: pick a hiring need, follow the wire to the roles that show it, then read the case files. The chat on the right answers questions about it and links each answer back to the case or need it draws on. Repository activity supplements the schematic with current implementation examples.
 
 ## Run locally
 
@@ -8,6 +8,23 @@ An AI portfolio that lets a recruiter interview Abdallah about his professional 
 npm install
 OPENAI_API_KEY=... npm run dev
 ```
+
+`OPENAI_API_KEY` can also go in a `.env` file. Vercel serves `api/*.js` as serverless functions, which `astro dev` does not; a dev-only middleware in `astro.config.mjs` runs those handlers locally, so the chat works at http://localhost:4321. Without a key, the chat reports that it is not configured.
+
+## The schematic is the source of truth
+
+- `src/lib/schematic-content.js` holds the schematic: the markup of the title block and case files, and the board's data (needs, roles and the proof wired between them). Edit the schematic there.
+- The page renders it (`src/components/schematic/`). `board.js` draws the wires; `schematic.css` is the schematic's stylesheet, made into a size container so its layout follows its own width rather than the viewport's.
+- The assistant reads the same content: `src/lib/schematic-context.js` turns it into text, with anchors such as `#s-agent` or `#evals` that answers use as links. A case link scrolls the schematic to that case and highlights its title; a need link selects that need's wires on the board.
+- The system prompt treats the schematic as authoritative. The CV background it also carries has been reconciled with it, and only adds what the schematic leaves out (dates, education, technologies, open-source work).
+
+## Layout
+
+The chat takes a quarter of the screen, and half while someone is talking to it: typing, sending, or clicking inside it. Clicking back in the page, pressing Escape, or following a link in an answer returns it to a quarter, and the reader's place on the page is held still while the columns resize. Below 860px wide the chat is a bar along the bottom that opens into a full-screen sheet.
+
+The page has five palettes (blueprint, forest, clay, plum, carbon) in `src/styles/palettes.css`. Each one colours the whole page and its chat, by day and by night. The one that ships is `palette` in `src/pages/index.astro`; under `npm run dev`, a picker in the bottom-left corner switches between them and remembers the choice.
+
+The chat is written for visitors who have not read the page. It opens with starter questions, and it guides: answers link to the parts of the page they draw on, the page scrolls to the first one as the answer arrives, and each answer lists them as "On this page" chips. The schematic is the page's look, not its vocabulary: neither the chat nor the assistant calls it a schematic.
 
 ## Vercel environment variables
 
@@ -26,6 +43,8 @@ After updating the token in Vercel, redeploy the project so new serverless insta
 
 ## How repository knowledge works
 
+Repository evidence is supplementary: if GitHub is unavailable or rate-limited, the chat still answers from the schematic and CV background, and the failure is logged as a warning.
+
 With `GITHUB_TOKEN`, `api/github-context.js` calls GitHub's authenticated-user repository endpoint so accessible private repositories are included. Without a token it falls back to the public user endpoint. It excludes forks, archived repositories, and repositories not owned by `GITHUB_REPO_OWNER`, then inspects the eight most recently pushed repositories. Results are cached in each warm serverless instance for ten minutes to reduce GitHub API usage.
 
 For every selected repository the context includes:
@@ -43,7 +62,7 @@ When choosing evidence for an answer, the interviewer prioritizes relevant contr
 
 ## Debugging
 
-Browser lifecycle, response status, diagnostic stage/code, request ID, stream chunk count, output length, time to first text, total duration, and React errors are logged as expanded JSON text with the `[AskAbdallah]` prefix. Questions and answers are deliberately not logged. The same request ID appears in Vercel function logs under `[AskAbdallah API]`, where the model, token usage, completion status, output length, and timing are recorded. This makes it possible to correlate a browser failure with its server-side GitHub, OpenAI, or interrupted-stream stage. Error responses use `Cache-Control: no-store` so Vercel does not preserve a stale failure.
+Browser lifecycle, response status, diagnostic stage/code, request ID, stream chunk count, output length, time to first text, total duration, and React errors are logged as expanded JSON text with the `[AskAbdallah]` prefix. Questions and answers are deliberately not logged. The same request ID appears in Vercel function logs under `[AskAbdallah API]`, where the model, token usage, completion status, output length, and timing are recorded. This makes it possible to correlate a browser failure with its server-side OpenAI or interrupted-stream stage; GitHub problems only remove repository evidence and appear as warnings. Error responses use `Cache-Control: no-store` so Vercel does not preserve a stale failure.
 
 The application does not set `max_output_tokens` and does not impose its own character, answer-length, or conversation-history limits. The complete conversation is sent on each turn, subject only to the platform and context limits enforced by Vercel and the configured OpenAI model. If OpenAI explicitly reports an incomplete response, the UI rejects the partial answer and offers a retry. Some valid streams close after delivering output without forwarding an optional completion marker; those answers are preserved and the missing marker is logged as a warning instead of being shown as an invalid response.
 
@@ -53,4 +72,5 @@ Chat answers are streamed from the OpenAI Responses API to the browser as newlin
 
 ```sh
 npm run build
+node --test src/lib/*.test.js
 ```

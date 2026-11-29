@@ -46,18 +46,26 @@ export default async function handler(request, response) {
   if (request.method !== "POST") return fail(response, 405, "Method not allowed.", requestId, "request", "method_not_allowed");
   if (rateLimited(request.headers["x-forwarded-for"]?.split(",")[0] || "unknown")) return fail(response, 429, "Too many questions. Please wait a minute.", requestId, "request", "rate_limited");
   const messages = validateMessages(request.body?.messages);
-  const language = request.body?.language === "fr" ? "fr" : "en";
+  // The schematic page lets the visitor write in any language; older clients still send one explicitly.
+  const language = ["en", "fr"].includes(request.body?.language) ? request.body.language : undefined;
   if (!messages) return fail(response, 400, "Please send a valid interview question.", requestId, "request", "invalid_messages");
   if (!process.env.OPENAI_API_KEY) return fail(response, 503, "The interview assistant has not been configured yet.", requestId, "configuration", "missing_openai_key");
 
-  let githubContext;
+  // The schematic is the primary source, so a GitHub outage or rate limit only
+  // removes the supplementary repository evidence instead of failing the answer.
+  let githubContext = null;
   try {
     githubContext = await getGitHubContext();
     console.info("[AskAbdallah API] GitHub context loaded", { requestId, repositoryCount: githubContext.repositories.length, fetchedAt: githubContext.fetchedAt });
   } catch (error) {
-    console.error("[AskAbdallah API] GitHub context failed", { requestId, message: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
-    return fail(response, 502, "GitHub activity is temporarily unavailable. Please try again shortly.", requestId, "github", "context_unavailable");
+    console.warn("[AskAbdallah API] GitHub context unavailable; answering from the schematic and CV", { requestId, message: error instanceof Error ? error.message : String(error) });
   }
+  const languageInstruction = language
+    ? `Answer exclusively in ${language === "fr" ? "French" : "English"}, matching the language selected by the visitor.`
+    : "Answer in the language of the visitor's latest message.";
+  const githubEvidence = githubContext
+    ? JSON.stringify(githubContext)
+    : "Unavailable for this answer. Answer from the schematic and CV background, and do not describe repositories you cannot see.";
 
   const controller = new AbortController();
   response.on("close", () => { if (!response.writableEnded) controller.abort(); });
@@ -69,7 +77,7 @@ export default async function handler(request, response) {
       signal: controller.signal,
       body: JSON.stringify({
         model,
-        instructions: `${INTERVIEWER_SYSTEM_PROMPT}\n\nRESPONSE LANGUAGE\nAnswer exclusively in ${language === "fr" ? "French" : "English"}, matching the language selected by the visitor.\n\nLIVE GITHUB EVIDENCE:\n${JSON.stringify(githubContext)}`,
+        instructions: `${INTERVIEWER_SYSTEM_PROMPT}\n\nRESPONSE LANGUAGE\n${languageInstruction}\n\nLIVE GITHUB EVIDENCE:\n${githubEvidence}`,
         input: messages,
         stream: true,
       }),
@@ -131,7 +139,7 @@ export default async function handler(request, response) {
     console.info("[AskAbdallah API] request completed", {
       requestId,
       outputLength,
-      language,
+      language: language || "visitor's",
       model,
       status: completion?.status || "stream_closed_after_output",
       completionEventReceived: Boolean(completion),

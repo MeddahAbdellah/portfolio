@@ -1,0 +1,98 @@
+---
+// Development only (rendered from src/pages/index.astro when running `npm run dev`): try the
+// page's five palettes, defined in src/styles/palettes.css. The pick is remembered in
+// localStorage. To ship a palette, set `palette` in src/pages/index.astro.
+// Styles and script are inline so nothing from this file reaches a production build.
+const palettes = [
+  { id: "blueprint", name: "Blueprint", chat: "#12458f", highlight: "#ffc300", paper: "#ffffff" },
+  { id: "forest", name: "Forest", chat: "#1d5a44", highlight: "#46c27a", paper: "#f6faf6" },
+  { id: "clay", name: "Clay", chat: "#8c3c25", highlight: "#ff8f5e", paper: "#fcf8f4" },
+  { id: "plum", name: "Plum", chat: "#4b2a7b", highlight: "#ee80c8", paper: "#fbf9fd" },
+  { id: "carbon", name: "Carbon", chat: "#141417", highlight: "#ff6a5a", paper: "#ffffff" },
+];
+---
+
+<div class="palette-picker" data-chat-keep role="group" aria-label="Palette (development only)">
+  <span class="palette-picker-label">Palette</span>
+  {
+    palettes.map(({ id, name, chat, highlight, paper }) => (
+      <button
+        type="button"
+        aria-pressed="false"
+        data-palette={id}
+        title={name}
+        aria-label={name}
+        style={`--c:${chat};--h:${highlight};--p:${paper}`}
+      />
+    ))
+  }
+  <b class="palette-picker-name" aria-hidden="true"></b>
+</div>
+
+<style is:inline>
+  .palette-picker {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 7px 12px;
+    border: 1px solid light-dark(#d3d9e4, #2a3858);
+    border-radius: 999px;
+    background: light-dark(#ffffff, #141c2e);
+    color: light-dark(#14213d, #eef1f7);
+    box-shadow: 0 8px 24px rgb(13 22 41 / 0.18);
+    font: 500 13px/1 var(--tx);
+  }
+  .palette-picker-label {
+    margin-right: 2px;
+    color: light-dark(#4b5774, #a9b3c9);
+  }
+  .palette-picker button {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 2px solid light-dark(#ffffff, #141c2e);
+    border-radius: 50%;
+    background: conic-gradient(var(--c) 0 50%, var(--h) 0 75%, var(--p) 0);
+    box-shadow: 0 0 0 1px light-dark(#c3cbd9, #34425f);
+    cursor: pointer;
+  }
+  .palette-picker button[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px light-dark(#14213d, #eef1f7);
+  }
+  .palette-picker-name {
+    min-width: 5.5em;
+    font: 600 15px/1 var(--cd);
+  }
+  @media (max-width: 860px) {
+    .palette-picker {
+      left: 12px;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const picker = document.querySelector(".palette-picker");
+    if (!picker) return;
+    const root = document.documentElement;
+    const buttons = [...picker.querySelectorAll("[data-palette]")];
+    const apply = (id) => {
+      root.dataset.palette = id;
+      for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.palette === id));
+      picker.querySelector(".palette-picker-name").textContent = buttons.find((button) => button.dataset.palette === id)?.title ?? id;
+    };
+    const saved = localStorage.getItem("palette");
+    apply(buttons.some((button) => button.dataset.palette === saved) ? saved : root.dataset.palette || "blueprint");
+    picker.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-palette]");
+      if (!button) return;
+      apply(button.dataset.palette);
+      localStorage.setItem("palette", button.dataset.palette);
+    });
+  })();
+</script>
