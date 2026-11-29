@@ -73,7 +73,7 @@ export default async function handler(request, response) {
   response.on("close", () => { if (!response.writableEnded) controller.abort(); });
   let outputLength = 0;
   try {
-    const apiResponse = await fetch("https://api.openai.com/v1/responses", {
+    const ask = (tools) => fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
       signal: controller.signal,
@@ -81,9 +81,18 @@ export default async function handler(request, response) {
         model,
         instructions: `${INTERVIEWER_SYSTEM_PROMPT}\n\nRESPONSE LANGUAGE\n${languageInstruction}\n\nLIVE GITHUB EVIDENCE:\n${githubEvidence}`,
         input: messages,
+        ...(tools ? { tools } : {}),
         stream: true,
       }),
     });
+    // OpenAI's hosted web search lets the assistant read links visitors paste (job postings, mostly).
+    // OpenAI fetches the pages, not this server. If the configured model rejects the tool, answer without it.
+    let apiResponse = await ask([{ type: "web_search" }]);
+    if (apiResponse.status === 400) {
+      const rejected = await apiResponse.json().catch(() => ({}));
+      console.warn("[AskAbdallah API] web search rejected; retrying without it", { requestId, model, code: rejected.error?.code || rejected.error?.type || "unknown", message: rejected.error?.message });
+      apiResponse = await ask();
+    }
     if (!apiResponse.ok) {
       const data = await apiResponse.json().catch(() => ({}));
       console.error("[AskAbdallah API] OpenAI response failed", { requestId, status: apiResponse.status, code: data.error?.code || data.error?.type || "unknown", message: data.error?.message });
