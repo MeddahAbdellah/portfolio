@@ -18,6 +18,10 @@ OPENAI_API_KEY=... npm run dev
 - The assistant reads the same content: `src/lib/schematic-context.js` turns it into text, with anchors such as `#s-agent` or `#evals` that answers use as links. A case link scrolls the schematic to that case and highlights its title; a need link selects that need's wires on the board.
 - The system prompt treats the schematic as authoritative. The CV background it also carries has been reconciled with it, and only adds what the schematic leaves out (dates, education, technologies, open-source work).
 
+## Languages
+
+The page is in English at `/` and in French at `/fr/`. `src/lib/schematic-content.fr.js` mirrors the English module (same markup, ids, anchors and board), and `src/lib/schematic-context.test.js` checks that the two stay aligned, so edit both together. The language row in the title block switches between them and keeps the reader's place. The chat follows the page's language, or the visitor's if they write in another one; the agent always reads the English source.
+
 ## Layout
 
 The chat takes a quarter of the screen, and half while someone is talking to it: typing, sending, or clicking inside it. Clicking back in the page, pressing Escape, or following a link in an answer returns it to a quarter, and the reader's place on the page is held still while the columns resize. Below 860px wide the chat is a bar along the bottom that opens into a full-screen sheet.

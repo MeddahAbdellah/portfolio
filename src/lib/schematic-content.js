@@ -21,6 +21,7 @@ export const SCHEMATIC_HTML = `<header class="band head" id="top">
         <div class="tags"><span class="tag m">measured or actual</span><span class="tag b">blind test</span><span class="tag o">observed</span><span class="tag e">estimate</span><span class="tag a">my assessment</span></div>
       </div>
       <div class="ct"><span>Contact</span><a href="https://github.com/MeddahAbdellah" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.linkedin.com/in/meddahabdallah/" target="_blank" rel="noreferrer">LinkedIn</a><a href="/cv_meddah_abdallah.pdf" target="_blank">Résumé (PDF)</a><a href="tel:+33769238622">07 69 23 86 22</a></div>
+      <div class="ln"><span>Language</span><a href="/" hreflang="en" lang="en" aria-current="page">English</a><a href="/fr/" hreflang="fr" lang="fr">Français</a></div>
     </div>
   </div>
 </header>
@@ -246,8 +247,7 @@ export const SCHEMATIC_HTML = `<header class="band head" id="top">
         </div>
       </div>
     </article>
-    <div class="mini m2">
-      <article class="ms" id="s-ble"><h3>Working with the Chrome team on Bluetooth for medical devices</h3><p>Chromium’s experimental Bluetooth Low Energy APIs weren’t stable enough for Padoa’s connected medical devices, especially around BLE server advertisements. I investigated the browser’s behavior, worked directly with the Chrome team and contributed to Chromium to help resolve it.</p></article>
+    <div class="mini">
       <article class="ms" id="s-mv3"><h3>A staged Manifest V3 migration across the Chromebook fleet</h3><p>The fleet authenticated into Padoa’s system through a browser extension built on Manifest V2, which was being deprecated, so a failed migration could break device authentication everywhere. I migrated it to V3, split the fleet into deployment groups, validated the first group before expanding, and ran the whole migration myself.</p></article>
     </div>
     <p class="sub">Full-stack engineer, three years</p>
@@ -255,6 +255,16 @@ export const SCHEMATIC_HTML = `<header class="band head" id="top">
       <article class="ms" id="s-waiting"><h3>A virtual waiting room, because a doctor switched teleconsultation off</h3><p>During COVID I worked with doctors and external teams, including Doctolib, on teleconsultation. On a field visit I watched a doctor disable it: incoming calls were too disruptive, so assistants redirected patients to the phone. I introduced a virtual waiting room that tests the patient’s camera, microphone and connection first, then replaces the ringing call with a discreet count of patients waiting. Doctors start when they’re ready, without an assistant in the loop.</p></article>
       <article class="ms" id="s-measure"><h3>Measurements without leaving the office</h3><p>On another visit, doctors were leaving their offices to take measurements on a shared computer connected to medical devices, logging in and out each time. They had built a workaround instead of reporting it. I separated the measurement application from the clinical one: doctors request measurements remotely, assistants take them through a dedicated interface and see only what was requested, and doctors keep the original flow.</p></article>
       <article class="ms" id="s-chromebook"><h3>From iPads to cheaper Chromebooks, without dropping the iPads</h3><p>Padoa wanted cheaper Chromebooks and one PWA instead of a separate native iPad app, but the video provider couldn’t deliver the camera features through the PWA on iPad. I wrote a native Objective-C plugin, a language I hadn’t specialized in, that renders the video natively and syncs its position, size and visibility with the web interface through events, so it looks built in, chat included.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band co" id="open-source" aria-labelledby="h-open-source">
+  <div class="wrap">
+    <header class="coh"><h2 id="h-open-source">Open-source contributions</h2><p>Both made while at Padoa, where the product needed more than its frameworks offered.</p></header>
+    <div class="mini m2">
+      <article class="ms" id="s-angular"><h3>Async redirects in Angular’s router, because Padoa needed them</h3><p>Padoa’s application needed route redirects that wait on asynchronous work, and Angular’s router couldn’t do it: redirects had to be decided synchronously. Rather than work around the framework, I contributed asynchronous redirects to Angular itself, so every Angular application can use them.</p></article>
+      <article class="ms" id="s-ble"><h3>Working with the Chrome team on Bluetooth for medical devices</h3><p>Chromium’s experimental Bluetooth Low Energy APIs weren’t stable enough for Padoa’s connected medical devices, especially around BLE server advertisements. I investigated the browser’s behavior, worked directly with the Chrome team and contributed to Chromium to help resolve it.</p></article>
     </div>
   </div>
 </section>
@@ -331,13 +341,13 @@ export const ENCLOSURES = [['now','Now','Sanofi and Alethio, in parallel'],['bef
 export const ROLES = [
 {id:'sanofi',g:'now',t:'Sanofi',y:'now',r:'Software engineer, GenAI and document intelligence',s:'Brought Claude in, built the shared document platform and agent. 23 to 3,000 active users in a month.',a:'sanofi'},
 {id:'alethio',g:'now',t:'Alethio',y:'now',r:'Founder and sole engineer',s:'AI diagnostics for construction-equipment technicians, shaped by field tests at Kiloutou.',a:'alethio'},
-{id:'padoa',g:'before',t:'Padoa',y:'3 years + freelance',r:'Full-stack engineer, later freelance contractor',s:'Field visits with doctors, a Chromium contribution, signatures for five million users.',a:'padoa'},
+{id:'padoa',g:'before',t:'Padoa',y:'3 years + freelance',r:'Full-stack engineer, later freelance contractor',s:'Field visits with doctors, contributions to Chromium and Angular, signatures for five million users.',a:'padoa'},
 {id:'engie',g:'before',t:'ENGIE',y:'3 months',r:'Senior full-stack engineer',s:'Left after three months and recommended a junior who fit the role better.',a:'engie'},
 {id:'citron',g:'before',t:'Citron',y:'1.5 years',r:'Tech lead, 23 developers',s:'Led a team building energy analytics from sensors across France.',a:'citron'},
 {id:'embedded',g:'before',t:'Embedded systems',y:'2 years',r:'Embedded software engineer',s:'Mesh networking, assembly and memory: how code really runs on hardware.',a:'embedded'}];
 
 /** Need groups, in menu order. */
-export const NEED_GROUPS = ['The role','Customers and the field','Organizations','Engineering'];
+export const NEED_GROUPS = ['Roles','Customers and the field','Organizations','Engineering'];
 
 /**
  * Hiring needs. g: index into NEED_GROUPS, n: label, p: proofs keyed by role id.
@@ -348,6 +358,21 @@ export const NEEDS = [
  sanofi:[['Discover, prototype, get adopted','Watched users and met each product team before committing to a design, shipped a POC behind a feature flag, and saw active users go from <mark>23 to 3,000</mark> in a month.','m','measured','s-agent']],
  alethio:[['Field test, small change','Testing at Kiloutou showed technicians had working machines and spare parts at hand, so I changed the agent to use them. Afterwards, conversations needed <mark>half the messages</mark> to reach a fix.','m','measured, not a controlled test','s-kiloutou']],
  padoa:[['Spot the workaround nobody reported','On a field visit I watched a doctor switch teleconsultation off because calls were too disruptive. I designed a virtual waiting room so doctors take patients when they’re ready.','','','s-waiting']]}},
+{id:'ai-engineer',g:0,n:'Applied AI engineer',p:{
+ sanofi:[['An agent that reached production','A shared agent library whose writing goes only through each team’s generation tools took active users from <mark>23 to 3,000</mark> in a month.','m','measured','s-agent'],['Claude in a regulated company','Worked with the platform and legal teams to enable Claude inside Sanofi, to replace prompting and retrieval workarounds built for older models.','','','s-opportunity']],
+ alethio:[['A tool that extends the model','Large heavy-equipment schematics are hard for models to read, so I built the agent a tracing tool: <mark>100 of 100</mark> correct in a blind test that also ran ChatGPT and Claude.','b','blind test','s-tracing'],['Models composed for cost','Camera guidance calls the expensive VLM only when the scene needs a fresh look, with SAM 3.1 tracking and JEV watching in between.','a','my assessment','s-camera']]}},
+{id:'solutions',g:0,n:'Solutions architect',p:{
+ sanofi:[['Designing within the client’s rules','Security required OpenShift, not AWS. I argued the cost, then shipped on their platform in <mark>3–4 weeks</mark> and left a runbook for the next team.','m','actual','s-infra'],['An architecture stakeholders trust','Product feared an agent writing compliance documents freely. Reading is shared, writing goes through each team’s tools, and a POC behind a feature flag won their endorsement.','','','s-agent']],
+ alethio:[['In front of prospects','When prospects ask whether ChatGPT or Claude could replace Alethio, I show where the general models made mistakes on the same schematics. One prospect has said they intend to buy.','','','s-tracing']],
+ padoa:[['Working across companies','Worked directly with the Chrome team on Bluetooth for medical devices, and contributed to Chromium.','','','s-ble']]}},
+{id:'founding',g:0,n:'Founding engineer',p:{
+ alethio:[['Founder and sole engineer','Field tests at Kiloutou, a prompt change built on what I saw, and conversations that then needed <mark>half the messages</mark> to reach a fix.','m','measured, not a controlled test','s-kiloutou'],['Building it and selling it','Built the tracing tool, the camera guidance and the demos for prospects myself. One prospect has said they intend to buy.','','','s-tracing']],
+ padoa:[['Owning the requirement','Squads had no product managers, so developers owned requirements, features and tickets. I watched doctors work and fixed what they had stopped reporting.','','','s-measure']],
+ embedded:[['Spotting the requirement','On one assignment I spotted a product requirement and designed a mesh-network architecture for it on my own.','','','s-embedded']]}},
+{id:'full-stack',g:0,n:'Full-stack engineer',p:{
+ sanofi:[['A document platform, front to back','Chose ONLYOFFICE over Word add-ins, then built collaborative editing, Word compatibility and document-level transactions into a package all seven teams use.','','','s-infra']],
+ padoa:[['Three years of product work','A virtual waiting room and remote measurements born from field visits, and a native video plugin that kept iPads working beside a PWA.','','','s-waiting'],['Signatures for five million users','APIs first, business rules in pure tested functions, and a launch with <mark>15,000 signatures</mark> on day one.','m','actual','s-sign']],
+ citron:[['Frontend and backend','Tech lead across both, and builder of the sensor ingestion pipeline: provider connectors, RabbitMQ routing, ClickHouse storage.','','','s-ingest']]}},
 {id:'field',g:1,n:'Field discovery',p:{
  sanofi:[['Go and watch the users','Users struggled to configure the AI blocks, often got them wrong and stalled before generating anything. Seeing that made the case for the agent.','o','observed','s-agent']],
  alethio:[['What technicians actually have at hand','At Kiloutou, technicians often had identical working machines and spare parts, so when appropriate the agent now suggests safe swaps and comparisons before hard-to-reach measurements.','','','s-kiloutou']],
@@ -385,4 +410,9 @@ export const NEEDS = [
  citron:[['Ingestion that expects failure','Provider-specific connectors, RabbitMQ routing, dead-letter queues for failed processing, and normalized data in ClickHouse.','','','s-ingest']]}},
 {id:'low-level',g:3,n:'Low-level engineering',p:{
  padoa:[['Into Chromium itself','Chromium’s experimental Bluetooth Low Energy APIs weren’t stable enough for Padoa’s medical devices. I investigated, worked with the Chrome team and contributed to Chromium.','','','s-ble'],['Native video beside a web app','An Objective-C plugin, a first for me, that renders video natively, separate from the PWA, and syncs its position, size and visibility through events.','','','s-chromebook']],
- embedded:[['From logic gates up','Two years of embedded software: processor architecture, machine instructions, assembly, memory management, and how runtimes like V8 run on hardware.','','','s-embedded'],['A mesh network of my own design','Spotted a product requirement and designed a mesh-network architecture to meet it, on my own initiative.','','','s-embedded']]}}];
+ embedded:[['From logic gates up','Two years of embedded software: processor architecture, machine instructions, assembly, memory management, and how runtimes like V8 run on hardware.','','','s-embedded'],['A mesh network of my own design','Spotted a product requirement and designed a mesh-network architecture to meet it, on my own initiative.','','','s-embedded']]}},
+{id:'oss',g:3,n:'Open-source contributions',p:{
+ padoa:[['Async redirects in Angular','Padoa needed route redirects that wait on asynchronous work, and Angular’s router had none, so I contributed them to Angular.','','','s-angular'],['Bluetooth in Chromium','Chromium’s experimental Bluetooth Low Energy APIs weren’t stable enough for Padoa’s medical devices. I worked with the Chrome team and contributed to Chromium.','','','s-ble']]}}];
+
+/** Words the board script writes itself. */
+export const BOARD_TEXT = {colon:': ',one:'role highlighted',other:'roles highlighted'};

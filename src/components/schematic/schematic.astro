@@ -1,11 +1,27 @@
 ---
 // The career schematic: title block, the board of hiring needs wired to roles,
-// and one case file per employer. Content lives in src/lib/schematic-content.js,
-// which the chat agent reads too.
-import { SCHEMATIC_HTML } from "@/lib/schematic-content.js";
+// and one case file per employer, in English (src/lib/schematic-content.js) or
+// French (src/lib/schematic-content.fr.js). The chat agent reads the English source.
+import * as en from "@/lib/schematic-content.js";
+import * as fr from "@/lib/schematic-content.fr.js";
+
+interface Props {
+  lang: "en" | "fr";
+}
+
+const content = Astro.props.lang === "fr" ? fr : en;
+// The board script reads its data from here, in the page's language. "<" is escaped so no string can close the tag.
+const boardData = JSON.stringify({
+  ENCLOSURES: content.ENCLOSURES,
+  ROLES: content.ROLES,
+  NEED_GROUPS: content.NEED_GROUPS,
+  NEEDS: content.NEEDS,
+  BOARD_TEXT: content.BOARD_TEXT,
+}).replace(/</g, "\\u003c");
 ---
 
-<Fragment set:html={SCHEMATIC_HTML} />
+<Fragment set:html={content.SCHEMATIC_HTML} />
+<script is:inline type="application/json" id="schematic-data" set:html={boardData} />
 
 <script>
   import "./board.js";

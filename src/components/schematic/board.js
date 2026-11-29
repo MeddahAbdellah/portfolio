@@ -1,10 +1,13 @@
 // Draws the board: hiring needs wired to the roles that show them.
 // Ported from the standalone schematic. The page now shares the screen with the
 // chat, so the wide/narrow layout follows the schematic's own width (a container
-// query in schematic.css) instead of the viewport's.
-import {ENCLOSURES as ENC,ROLES as C,NEED_GROUPS as G,NEEDS as T} from '../../lib/schematic-content.js';
-
+// query in schematic.css) instead of the viewport's. The board's data comes in the
+// page's language from the JSON block schematic.astro renders.
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const {ENCLOSURES:ENC,ROLES:C,NEED_GROUPS:G,NEEDS:T,BOARD_TEXT:L}=JSON.parse($('#schematic-data').textContent);
+
+// Switching language keeps the reader's place: the link carries the current hash.
+$$('.ln a[hreflang]').forEach(a=>a.addEventListener('click',()=>{a.href=a.getAttribute('href').split('#')[0]+location.hash}));
 
 const menu=$('#menu'),comps=$('#comps'),svg=$('#wires'),board=$('#board'),needs=$('#needs'),trace=$('#trace'),live=$('#live');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -64,7 +67,7 @@ function select(id,anim){
     el.classList.toggle('live',!!p);el.classList.toggle('dim',!p);if(p)k++;
     $('.cb',el).innerHTML=p?p.map(x=>`<div class="pf"><a class="ph" href="#${x[4]}">${x[0]}</a><p>${x[1]}</p>${x[2]?`<p class="pk"><span class="tag ${x[2]}">${x[3]}</span></p>`:''}</div>`).join(''):`<p class="sum">${c.s}</p>`;
   });
-  live.textContent=`${t.n}: ${k} ${k===1?'role':'roles'} highlighted.`;
+  live.textContent=`${t.n}${L.colon}${k} ${k===1?L.one:L.other}.`;
   draw(anim);
 }
 

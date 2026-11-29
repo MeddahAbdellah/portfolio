@@ -60,8 +60,10 @@ export default async function handler(request, response) {
   } catch (error) {
     console.warn("[AskAbdallah API] GitHub context unavailable; answering from the schematic and CV", { requestId, message: error instanceof Error ? error.message : String(error) });
   }
+  // The page's language is the default; a visitor who writes in another language gets answers in theirs.
+  const languageName = language === "fr" ? "French" : "English";
   const languageInstruction = language
-    ? `Answer exclusively in ${language === "fr" ? "French" : "English"}, matching the language selected by the visitor.`
+    ? `The visitor is reading the page in ${languageName}. Answer in ${languageName}, unless their latest message is written in another language; then answer in that language.${language === "fr" ? " On the French page, section titles are in French and the “What are you hiring for?” panel is titled “Pour quel besoin recrutez-vous ?”." : ""}`
     : "Answer in the language of the visitor's latest message.";
   const githubEvidence = githubContext
     ? JSON.stringify(githubContext)

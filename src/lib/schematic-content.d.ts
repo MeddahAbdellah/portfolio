@@ -32,3 +32,6 @@ export interface Need {
   p: Record<string, Proof[]>;
 }
 export declare const NEEDS: Need[];
+
+/** Words the board script writes itself: the live-region text after a need is picked. */
+export declare const BOARD_TEXT: { colon: string; one: string; other: string };
