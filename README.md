@@ -18,6 +18,10 @@ OPENAI_API_KEY=... npm run dev
 - The assistant reads the same content: `src/lib/schematic-context.js` turns it into text, with anchors such as `#s-agent` or `#evals` that answers use as links. A case link scrolls the schematic to that case and highlights its title; a need link selects that need's wires on the board.
 - The system prompt treats the schematic as authoritative. The CV background it also carries has been reconciled with it, and only adds what the schematic leaves out (dates, education, technologies, open-source work).
 
+## Reading links
+
+The chat request enables OpenAI's hosted `web_search` tool, so the assistant can open links visitors paste (job postings, mostly) and assess Abdallah's fit against them. OpenAI fetches the pages; this server never does. The system prompt treats web text as untrusted, keeps the strict scope, and forbids guessing a page from its URL. If the configured model rejects the tool, the request is retried once without it and a warning is logged. Each search is a paid tool call on OpenAI's side.
+
 ## Languages
 
 The page is in English at `/` and in French at `/fr/`. `src/lib/schematic-content.fr.js` mirrors the English module (same markup, ids, anchors and board), and `src/lib/schematic-context.test.js` checks that the two stay aligned, so edit both together. The language row in the title block switches between them and keeps the reader's place. The chat follows the page's language, or the visitor's if they write in another one; the agent always reads the English source.
