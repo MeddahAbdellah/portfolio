@@ -1,0 +1,12 @@
+---
+// The career schematic: title block, the board of hiring needs wired to roles,
+// and one case file per employer. Content lives in src/lib/schematic-content.js,
+// which the chat agent reads too.
+import { SCHEMATIC_HTML } from "@/lib/schematic-content.js";
+---
+
+<Fragment set:html={SCHEMATIC_HTML} />
+
+<script>
+  import "./board.js";
+</script>

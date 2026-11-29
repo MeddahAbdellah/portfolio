@@ -1,0 +1,152 @@
+/* Palettes for the whole page and its chat. The page ships the one named by `palette` in
+   src/pages/index.astro (<html data-palette>); under `npm run dev`, a picker in the bottom-left
+   corner tries the others. Each palette sets, for day and night (light-dark()):
+   - the page: paper (--bg), ink, muted ink, rules, idle wires, the highlighter (--hl for fills,
+     --hla for highlighting text and wires) and the ink that reads on it (--on);
+   - the dark band that holds Alethio's case files (--band…);
+   - the chat panel (--chat…), drawn as a drafting sheet in the palette's deep colour. */
+
+/* Blueprint: navy ink and the yellow highlighter on white paper; a drafting-blue chat. */
+:root {
+  --bg: light-dark(#ffffff, #0d1629);
+  --ink: light-dark(#14213d, #e8ecf4);
+  --ink2: light-dark(#4b5774, #a9b3c9);
+  --rule: light-dark(#d3d9e4, #2a3858);
+  --wire: light-dark(#c3cbd9, #34425f);
+  --hl: #ffc300;
+  --hla: light-dark(#ffd75e, #ffc300);
+  --on: light-dark(#14213d, #0d1629);
+  --band: light-dark(#14213d, #070e1d);
+  --band-ink: #eef1f7;
+  --band-ink2: #b5bfd5;
+  --band-rule: #34466e;
+  --band-hl: #ffc300;
+  --band-on: #14213d;
+  --chat-bg: light-dark(#12458f, #0f356f);
+  --chat-ink: #f1f5ff;
+  --chat-ink2: #b9c8e6;
+  --chat-accent: #ffc300;
+  --chat-on-accent: #14213d;
+  --chat-link: #ffd34d;
+  --chat-field: light-dark(#ffffff, #0b2a58);
+  --chat-field-ink: light-dark(#12458f, #f1f5ff);
+  --chat-field-ink2: light-dark(#5a6f99, #8fa3c9);
+  --chat-dot: #5fd38a;
+  --chat-shadow: rgb(10 30 70 / 0.5);
+}
+
+/* Forest: deep green ink and a mint highlighter on pale sage; a pine chat. */
+:root[data-palette="forest"] {
+  --bg: light-dark(#f6faf6, #0d1a15);
+  --ink: light-dark(#163a2d, #e2efe7);
+  --ink2: light-dark(#4b665a, #9db7aa);
+  --rule: light-dark(#d4e0d8, #223a30);
+  --wire: light-dark(#bacbc0, #2c463a);
+  --hl: #46c27a;
+  --hla: light-dark(#aaeec3, #5fd38a);
+  --on: light-dark(#163a2d, #0b1a14);
+  --band: light-dark(#163a2d, #06100c);
+  --band-ink: #ebf6ef;
+  --band-ink2: #a8c8b8;
+  --band-rule: #2e5446;
+  --band-hl: #7ddc9a;
+  --band-on: #0b1a14;
+  --chat-bg: light-dark(#1d5a44, #174b38);
+  --chat-ink: #effaf4;
+  --chat-ink2: #b4d6c5;
+  --chat-accent: #7ddc9a;
+  --chat-on-accent: #0b1a14;
+  --chat-link: #b9f5cd;
+  --chat-field: light-dark(#ffffff, #0f3528);
+  --chat-field-ink: light-dark(#1d5a44, #effaf4);
+  --chat-field-ink2: light-dark(#577a6b, #8fb3a2);
+  --chat-dot: #c8f7d6;
+  --chat-shadow: rgb(8 40 28 / 0.5);
+}
+
+/* Clay: dark terracotta ink and a peach highlighter on warm cream; a terracotta chat. */
+:root[data-palette="clay"] {
+  --bg: light-dark(#fcf8f4, #1a0f0b);
+  --ink: light-dark(#3e1e14, #f5e8e1);
+  --ink2: light-dark(#76564a, #c6a99c);
+  --rule: light-dark(#ead9cf, #3a2620);
+  --wire: light-dark(#dcc6b9, #4b3129);
+  --hl: #ff8f5e;
+  --hla: light-dark(#ffc7a8, #ff9f73);
+  --on: light-dark(#3e1e14, #1f0c06);
+  --band: light-dark(#5b2718, #120805);
+  --band-ink: #fdf2eb;
+  --band-ink2: #e3c0b0;
+  --band-rule: #7d3e2a;
+  --band-hl: #ffb08a;
+  --band-on: #2a0f07;
+  --chat-bg: light-dark(#8c3c25, #73301d);
+  --chat-ink: #fff5ef;
+  --chat-ink2: #f0cbb9;
+  --chat-accent: #ffb08a;
+  --chat-on-accent: #2a0f07;
+  --chat-link: #ffe0cf;
+  --chat-field: light-dark(#ffffff, #4f1f12);
+  --chat-field-ink: light-dark(#73301d, #fff5ef);
+  --chat-field-ink2: light-dark(#8a685b, #d1a996);
+  --chat-dot: #7fe0a0;
+  --chat-shadow: rgb(70 25 10 / 0.45);
+}
+
+/* Plum: aubergine ink and an orchid highlighter on lilac white; a violet chat. */
+:root[data-palette="plum"] {
+  --bg: light-dark(#fbf9fd, #150e20);
+  --ink: light-dark(#2c1946, #ede7f6);
+  --ink2: light-dark(#64577a, #ab9fc1);
+  --rule: light-dark(#e3dcec, #2d2242);
+  --wire: light-dark(#d0c6de, #3b2e54);
+  --hl: #ee80c8;
+  --hla: light-dark(#f8c3e5, #f08fcf);
+  --on: light-dark(#2c1946, #1a0d2b);
+  --band: light-dark(#2c1946, #0b0613);
+  --band-ink: #f5f0fb;
+  --band-ink2: #c6b8db;
+  --band-rule: #473461;
+  --band-hl: #f59bd0;
+  --band-on: #1a0d2b;
+  --chat-bg: light-dark(#4b2a7b, #3e2366);
+  --chat-ink: #f8f3ff;
+  --chat-ink2: #d0c2ea;
+  --chat-accent: #f59bd0;
+  --chat-on-accent: #2a0f3f;
+  --chat-link: #ffc6e8;
+  --chat-field: light-dark(#ffffff, #2a1747);
+  --chat-field-ink: light-dark(#4b2a7b, #f8f3ff);
+  --chat-field-ink2: light-dark(#7a6c94, #b0a0cc);
+  --chat-dot: #5fd38a;
+  --chat-shadow: rgb(30 10 60 / 0.45);
+}
+
+/* Carbon: near-black ink and a coral highlighter on white; a black chat. */
+:root[data-palette="carbon"] {
+  --bg: light-dark(#ffffff, #111114);
+  --ink: light-dark(#17171b, #ececef);
+  --ink2: light-dark(#5b5b65, #a3a3ad);
+  --rule: light-dark(#dedee3, #2a2a31);
+  --wire: light-dark(#cacad2, #3a3a43);
+  --hl: #ff6a5a;
+  --hla: light-dark(#ffb7ae, #ff7a6b);
+  --on: light-dark(#17171b, #140606);
+  --band: light-dark(#26262c, #050506);
+  --band-ink: #f3f3f5;
+  --band-ink2: #b4b4bd;
+  --band-rule: #3d3d46;
+  --band-hl: #ff8a7d;
+  --band-on: #140606;
+  --chat-bg: light-dark(#141417, #1d1d22);
+  --chat-ink: #f4f4f6;
+  --chat-ink2: #aaaab4;
+  --chat-accent: #ff6a5a;
+  --chat-on-accent: #140606;
+  --chat-link: #ff9a8e;
+  --chat-field: light-dark(#ffffff, #0c0c0e);
+  --chat-field-ink: light-dark(#141417, #f4f4f6);
+  --chat-field-ink2: light-dark(#696973, #8f8f99);
+  --chat-dot: #5fd38a;
+  --chat-shadow: rgb(0 0 0 / 0.45);
+}

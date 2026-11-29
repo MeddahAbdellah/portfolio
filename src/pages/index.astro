@@ -1,26 +1,44 @@
 ---
-import "@/styles/globals.css";
 import { InterviewChat } from "@/components/interview-chat";
+import PalettePicker from "@/components/palette-picker.astro";
+import Schematic from "@/components/schematic/schematic.astro";
+import "@/components/schematic/schematic.css";
+import "@/styles/palettes.css";
 import { SEO } from "astro-seo";
 import SpeedInsights from "@vercel/speed-insights/astro";
 
+// The palette for the whole page and its chat: blueprint, forest, clay, plum or carbon
+// (src/styles/palettes.css). In development, a picker in the bottom-left corner tries the others.
+const palette = "carbon";
+const title = "Meddah Abdallah — Software engineer";
 const description =
-  "Interview Abdallah's AI portfolio about his experience, engineering decisions, leadership, and technical work.";
+  "Abdallah is a software engineer at Sanofi and the founder of Alethio. See the work behind each skill, or ask his AI assistant anything about his experience.";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-palette={palette}>
   <head>
+    {
+      import.meta.env.DEV && (
+        <script is:inline>
+          try {
+            const palette = localStorage.getItem("palette");
+            if (palette) document.documentElement.dataset.palette = palette;
+          } catch {}
+        </script>
+      )
+    }
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f5f4ef" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111114" />
     <SEO
-      title="Meddah Abdallah — AI portfolio interview"
+      title={title}
       description={description}
       canonical="https://www.meddahabdallah.pro"
       openGraph={{
         basic: {
-          title: "Meddah Abdallah — AI portfolio interview",
+          title,
           type: "website",
           image: "https://www.meddahabdallah.pro/logo.png",
           url: "https://www.meddahabdallah.pro",
@@ -28,10 +46,19 @@ const description =
       }}
     />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <title>Meddah Abdallah</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap"
+    />
   </head>
   <body>
-    <InterviewChat client:load />
+    <div class="app">
+      <div class="paper" id="paper"><Schematic /></div>
+      <InterviewChat client:load />
+    </div>
+    {import.meta.env.DEV && <PalettePicker />}
     <SpeedInsights />
   </body>
 </html>
