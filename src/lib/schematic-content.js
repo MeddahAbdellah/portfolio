@@ -62,7 +62,7 @@ export const SCHEMATIC_HTML = `<header class="band head" id="top">
     </article>
 
     <article class="st" id="s-agent">
-      <h3>A shared agent that can’t free-write took active users from 23 to 3,000 in a month</h3>
+      <h3>A shared agent that can’t free-write took active users from 22 to 3,000 in a month</h3>
       <div class="two">
         <div class="txt">
           <p><b>The bet.</b> The platform already had typed capabilities and tools. I believed newer models could take on more of the orchestration when given suitable tools, so exposing those capabilities to an agent could replace a lot of feature development.</p>
@@ -70,7 +70,7 @@ export const SCHEMATIC_HTML = `<header class="band head" id="top">
           <p><b>Going to the users.</b> I asked product to connect me with users, to test my own hypothesis: either the agent solves a real problem, or I learn what product understood that I had missed. Users struggled to configure the AI blocks used for generation, often misconfigured them, and hit friction that stopped them from finishing. I documented it, found the influential business and product people who worked closest to users, and met each product team individually before committing to a shared design.</p>
           <p><b>The architecture.</b> A configurable agent library that every document team integrates on its own. Every team gets the same reading capabilities, and unrestricted writing is disabled. Each team builds its own document-generation tools, which enforce its compliance requirements. Requests the agent can’t serve are logged, so teams see which tool to build next.</p>
           <p><b>The proof.</b> A POC with a mode for each document type and its generation restrictions, behind a feature flag so stakeholders could try it themselves. They valued the information they could get out through the agent, the end of manual AI-block configuration and the drop in friction. Using it made the architecture click, and they endorsed it.</p>
-          <p><b>What changed.</b> Active users went from 23 to 3,000 within a month. The agent was the only new feature and became the most-used path; the older features stayed available, but users rarely went there or stayed long. The project went from seven teams to four, with consolidation toward one in progress, and people were reassigned to other projects. Plenty is left to build, and keeping the people who create value lets the company deliver more.</p>
+          <p><b>What changed.</b> Active users went from 22 to 3,000 within a month. The agent was the only new feature and became the most-used path; the older features stayed available, but users rarely went there or stayed long. The project went from seven teams to four, with consolidation toward one in progress, and people were reassigned to other projects. Plenty is left to build, and keeping the people who create value lets the company deliver more.</p>
         </div>
         <div class="figs">
           <figure aria-label="The shared agent can only reach a document through a team’s own tools and the existing generation workflow">
@@ -91,7 +91,7 @@ export const SCHEMATIC_HTML = `<header class="band head" id="top">
           <figure>
             <figcaption class="fh">Active users</figcaption>
             <div class="rows">
-              <div class="row"><span class="rl">Before the agent</span><span class="track"><span class="fill" style="width:0.77%"></span></span><span class="rv">23</span></div>
+              <div class="row"><span class="rl">Before the agent</span><span class="track"><span class="fill" style="width:0.73%"></span></span><span class="rv">22</span></div>
               <div class="row"><span class="rl">One month later</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="rv">3,000</span></div>
             </div>
             <p class="cap"><span class="tag m">measured</span>Google Analytics. The agent was the only new feature in that month.</p>
@@ -339,7 +339,7 @@ export const ENCLOSURES = [['now','Now','Sanofi and Alethio, in parallel'],['bef
 
 /** Roles on the board. g: enclosure, t: title, y: tenure, r: role, s: summary, a: anchor of the case file. */
 export const ROLES = [
-{id:'sanofi',g:'now',t:'Sanofi',y:'now',r:'Software engineer, GenAI and document intelligence',s:'Brought Claude in, built the shared document platform and agent. 23 to 3,000 active users in a month.',a:'sanofi'},
+{id:'sanofi',g:'now',t:'Sanofi',y:'now',r:'Software engineer, GenAI and document intelligence',s:'Brought Claude in, built the shared document platform and agent. 22 to 3,000 active users in a month.',a:'sanofi'},
 {id:'alethio',g:'now',t:'Alethio',y:'now',r:'Founder and sole engineer',s:'AI diagnostics for construction-equipment technicians, shaped by field tests at Kiloutou.',a:'alethio'},
 {id:'padoa',g:'before',t:'Padoa',y:'3 years + freelance',r:'Full-stack engineer, later freelance contractor',s:'Field visits with doctors, contributions to Chromium and Angular, signatures for five million users.',a:'padoa'},
 {id:'engie',g:'before',t:'ENGIE',y:'3 months',r:'Senior full-stack engineer',s:'Left after three months and recommended a junior who fit the role better.',a:'engie'},
@@ -355,11 +355,11 @@ export const NEED_GROUPS = ['Roles','Customers and the field','Organizations','E
  */
 export const NEEDS = [
 {id:'end-to-end',g:0,n:'Forward deployed, end to end',p:{
- sanofi:[['Discover, prototype, get adopted','Watched users and met each product team before committing to a design, shipped a POC behind a feature flag, and saw active users go from <mark>23 to 3,000</mark> in a month.','m','measured','s-agent']],
+ sanofi:[['Discover, prototype, get adopted','Watched users and met each product team before committing to a design, shipped a POC behind a feature flag, and saw active users go from <mark>22 to 3,000</mark> in a month.','m','measured','s-agent']],
  alethio:[['Field test, small change','Testing at Kiloutou showed technicians had working machines and spare parts at hand, so I changed the agent to use them. Afterwards, conversations needed <mark>half the messages</mark> to reach a fix.','m','measured, not a controlled test','s-kiloutou']],
  padoa:[['Spot the workaround nobody reported','On a field visit I watched a doctor switch teleconsultation off because calls were too disruptive. I designed a virtual waiting room so doctors take patients when they’re ready.','','','s-waiting']]}},
 {id:'ai-engineer',g:0,n:'Applied AI engineer',p:{
- sanofi:[['An agent that reached production','A shared agent library whose writing goes only through each team’s generation tools took active users from <mark>23 to 3,000</mark> in a month.','m','measured','s-agent'],['Claude in a regulated company','Worked with the platform and legal teams to enable Claude inside Sanofi, to replace prompting and retrieval workarounds built for older models.','','','s-opportunity']],
+ sanofi:[['An agent that reached production','A shared agent library whose writing goes only through each team’s generation tools took active users from <mark>22 to 3,000</mark> in a month.','m','measured','s-agent'],['Claude in a regulated company','Worked with the platform and legal teams to enable Claude inside Sanofi, to replace prompting and retrieval workarounds built for older models.','','','s-opportunity']],
  alethio:[['A tool that extends the model','Large heavy-equipment schematics are hard for models to read, so I built the agent a tracing tool: <mark>100 of 100</mark> correct in a blind test that also ran ChatGPT and Claude.','b','blind test','s-tracing'],['Models composed for cost','Camera guidance calls the expensive VLM only when the scene needs a fresh look, with SAM 3.1 tracking and JEV watching in between.','a','my assessment','s-camera']]}},
 {id:'solutions',g:0,n:'Solutions architect',p:{
  sanofi:[['Designing within the client’s rules','Security required OpenShift, not AWS. I argued the cost, then shipped on their platform in <mark>3–4 weeks</mark> and left a runbook for the next team.','m','actual','s-infra'],['An architecture stakeholders trust','Product feared an agent writing compliance documents freely. Reading is shared, writing goes through each team’s tools, and a POC behind a feature flag won their endorsement.','','','s-agent']],
@@ -379,7 +379,7 @@ export const NEEDS = [
  alethio:[['What technicians actually have at hand','At Kiloutou, technicians often had identical working machines and spare parts, so when appropriate the agent now suggests safe swaps and comparisons before hard-to-reach measurements.','','','s-kiloutou']],
  padoa:[['Watch the doctor, not the ticket','A doctor had disabled teleconsultation because incoming calls were too disruptive. The virtual waiting room checks the patient’s setup first and shows a discreet count of who’s waiting.','','','s-waiting'],['The workaround nobody reported','Doctors walked to a shared computer to take measurements, logging in and out each time. Now they request a measurement and an assistant takes it.','','','s-measure']]}},
 {id:'adoption',g:1,n:'Driving adoption',p:{
- sanofi:[['23 to 3,000 active users in a month','The agent removed manual AI-block configuration, became the most-used path, and the old paths went quiet.','m','measured','s-agent']],
+ sanofi:[['22 to 3,000 active users in a month','The agent removed manual AI-block configuration, became the most-used path, and the old paths went quiet.','m','measured','s-agent']],
  alethio:[['Shorter conversations, more repairs','After the field-driven change, conversations took <mark>50% fewer messages</mark> to reach a fix, and each technician repaired five more machines a month.','m','measured, not a controlled test','s-kiloutou']],
  padoa:[['15,000 signatures on launch day','Digital signatures for a five-million-user base, launched with dashboards, alerts, trained support and the whole team on call.','m','actual','s-sign']]}},
 {id:'value',g:1,n:'Business value and cost',p:{
