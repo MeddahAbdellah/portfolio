@@ -76,6 +76,19 @@ The application does not set `max_output_tokens` and does not impose its own cha
 
 Chat answers are streamed from the OpenAI Responses API to the browser as newline-delimited JSON, so text appears as it is generated. The chat route exports `maxDuration = 280`, allowing Vercel to run it for up to 280 seconds. The application does not impose a shorter upstream response timeout; it only aborts the OpenAI request if the browser connection closes. Individual GitHub requests allow 30 seconds, reducing failures caused by transient API latency.
 
+## Articles
+
+`/articles/` lists the articles (`src/lib/articles.ts`): pieces hosted here, then the earlier ones on Medium. The home page links to it from the title block, in both languages.
+
+### The Invisible Maze, with its guide
+
+`/articles/invisible-maze/` puts the maze on the left and the Maze guide, a chat that knows it, on the right. It shares the portfolio chat's panel and palette (`src/components/maze-chat` reuses `interview-chat.module.css`); its width stays put while someone talks to it, so the maze doesn't reflow. Below 860px it is the same bottom bar that opens into a sheet.
+
+- The maze is one self-contained page, `public/articles/invisible-maze/maze.html`, built from the maze's own sources. To update it, replace that file. It is framed from the same site so the two can talk: every second, the maze posts what the reader sees (the screen, its scene, the beat and its narration, every knob; in “Your maze”, the meters and latest events), and the chat sends that with each question. Messages only go to, and come from, a page on the maze's own origin; opened on its own, the maze behaves as before.
+- The guide can change the page. Opening a screen happens at once, when the reader asks. A knob change is only proposed at first: the chat shows the proposal, and the next question carries it back. `apply_change` exists only on that turn, and the server checks the change again (`normalizeChange` in `src/lib/maze-chat.js`) before the page applies it. A reply that isn't a yes leaves the knobs alone.
+- What it knows lives in `src/lib/maze-system-prompt.js`: the ideas behind the maze, the model's rules, each screen, and reference results from calibration. Edit it there when the maze changes.
+- `api/maze-chat.js` uses the same `OPENAI_API_KEY` and `OPENAI_MODEL` as the portfolio chat, or `MAZE_OPENAI_MODEL` if set. It allows 15 questions a minute per visitor and logs under `[MazeGuide API]`, without questions or answers; the browser logs under `[MazeGuide]`.
+
 ## Checks
 
 ```sh

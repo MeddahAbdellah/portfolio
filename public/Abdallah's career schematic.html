@@ -1,0 +1,2796 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Abdallah's career schematic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap"
+    />
+    <style>
+      /* VOICE   a personal page for a hiring manager: confident, exact, nothing oversold
+   IDEA    a heavy-equipment wiring schematic, traced with a yellow highlighter the way technicians trace circuits on paper
+   PICTURE the board: hiring needs wired to every role; the chosen wire is highlighted and its proof opens on each role it reaches
+   COLOUR  white paper, Alethio navy ink #14213d, signal yellow #ffc300 as the highlighter, a navy field for Alethio; night is navy paper, pale ink
+   TYPE    Barlow Condensed for labels, titles and figures; Barlow for reading
+   LAYOUT  laptop: name and title block, then needs | wires | roles, then one case file per employer; phone: name, need chips, roles hung off a vertical bus */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #0d1629);
+        --ink: light-dark(#14213d, #e8ecf4);
+        --ink2: light-dark(#4b5774, #a9b3c9);
+        --rule: light-dark(#d3d9e4, #2a3858);
+        --wire: light-dark(#c3cbd9, #34425f);
+        --hl: #ffc300;
+        --hla: light-dark(#ffd75e, #ffc300);
+        --on: light-dark(#14213d, #0d1629);
+        --navy: light-dark(#14213d, #070e1d);
+        --cd: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+        --tx: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 20px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 17px/1.55 var(--tx);
+        overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+      }
+      .band {
+        padding-block: clamp(28px, 4vw, 64px);
+        padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+        padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+      }
+      .wrap {
+        max-width: 1240px;
+        margin-inline: auto;
+      }
+      a {
+        color: inherit;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 3px;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-family: var(--cd);
+        text-wrap: balance;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .nw {
+        white-space: nowrap;
+      }
+
+      .head {
+        padding-bottom: 16px;
+      }
+      .hg {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+        gap: 24px 56px;
+        align-items: end;
+      }
+      h1 {
+        font-weight: 700;
+        font-size: clamp(44px, 6vw, 68px);
+        line-height: 1;
+        letter-spacing: -0.015em;
+        margin-bottom: 12px;
+      }
+      .lede {
+        margin: 0;
+        max-width: 36em;
+        font-weight: 500;
+      }
+      .tb {
+        border: 1.5px solid var(--ink);
+        font-size: 14px;
+        line-height: 1.35;
+      }
+      .tb dl {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+        margin: 0;
+        border-bottom: 1px solid var(--ink);
+      }
+      .tb dl > div {
+        padding: 7px 10px;
+        border-right: 1px solid var(--ink);
+      }
+      .tb dl > div:last-child {
+        border-right: 0;
+      }
+      .tb dt {
+        color: var(--ink2);
+      }
+      .tb dd {
+        margin: 0;
+        font: 600 17px/1.2 var(--cd);
+      }
+      .lg {
+        padding: 8px 10px;
+      }
+      .lg p {
+        margin: 0 0 4px;
+        color: var(--ink2);
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font: 500 14px/1.3 var(--tx);
+        color: var(--ink2);
+        white-space: nowrap;
+      }
+      .tag::before {
+        content: "";
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border: 1.5px solid var(--ink);
+        background: var(--ink);
+      }
+      .tag.o::before {
+        background: linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+      }
+      .tag.e::before {
+        background: transparent;
+      }
+      .tag.b::before,
+      .tag.a::before {
+        width: 7px;
+        height: 7px;
+        transform: rotate(45deg);
+      }
+      .tag.a::before {
+        background: transparent;
+      }
+
+      .bb {
+        padding-top: 12px;
+      }
+      .board {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(230px, 300px) minmax(120px, 1fr) minmax(
+            0,
+            620px
+          );
+        align-items: start;
+        max-width: 1240px;
+        margin-inline: auto;
+      }
+      .needs {
+        grid-column: 1;
+        grid-row: 1;
+        position: sticky;
+        top: 16px;
+      }
+      .comps {
+        grid-column: 3;
+        grid-row: 1;
+      }
+      .board h2 {
+        font-weight: 600;
+        font-size: 21px;
+        line-height: 1.2;
+        margin-bottom: 12px;
+      }
+      .grp {
+        margin: 20px 0 4px;
+        font-size: 14px;
+        line-height: 1.3;
+        color: var(--ink2);
+      }
+      .grp:first-child {
+        margin-top: 0;
+      }
+      .menu button {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 46px;
+        padding: 8px 18px 8px 0;
+        border: 0;
+        border-top: 1px solid var(--rule);
+        background: none;
+        color: var(--ink);
+        font: 600 20px/1.15 var(--cd);
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .lbl {
+        position: relative;
+        z-index: 0;
+        padding: 0 3px;
+      }
+      .lbl::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0.12em -0.2em -0.02em -0.15em;
+        background: var(--hla);
+        border-radius: 2px 8px 3px 6px;
+        transform: scaleX(0);
+        transform-origin: 0 50%;
+        transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1);
+      }
+      .menu button:hover .lbl {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+      }
+      .menu [aria-checked="true"] .lbl {
+        color: var(--on);
+      }
+      .menu [aria-checked="true"] .lbl::before {
+        transform: scaleX(1);
+      }
+      .menu [aria-checked="true"]:hover .lbl {
+        text-decoration: none;
+      }
+      .tracing {
+        display: none;
+      }
+      .encl {
+        border: 1.5px dashed var(--rule);
+        padding: 10px 12px 12px;
+        margin-top: 14px;
+      }
+      .encl-h {
+        margin: 0 0 10px;
+        font-size: 14px;
+        line-height: 1.35;
+        color: var(--ink2);
+      }
+      .encl-h b {
+        font: 700 18px/1 var(--cd);
+        color: var(--ink);
+        margin-right: 7px;
+      }
+      .comp {
+        background: var(--bg);
+        border: 1px solid var(--rule);
+        padding: 12px 14px 14px;
+        transition:
+          opacity 0.25s,
+          border-color 0.25s;
+      }
+      .comp + .comp {
+        margin-top: 10px;
+      }
+      .comp.live {
+        border-color: var(--ink);
+      }
+      .comp.dim {
+        opacity: 0.5;
+      }
+      .ch {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 4px 14px;
+      }
+      .comp h3 {
+        font-weight: 600;
+        font-size: 21px;
+        line-height: 1.2;
+      }
+      .comp h3 a {
+        text-decoration: none;
+      }
+      .comp h3 a:hover {
+        text-decoration: underline;
+      }
+      .yr {
+        font-size: 14px;
+        color: var(--ink2);
+        white-space: nowrap;
+      }
+      .role {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.35;
+        color: var(--ink2);
+      }
+      .cb p {
+        margin: 0;
+      }
+      .pf {
+        margin-top: 10px;
+      }
+      .ph {
+        display: inline-block;
+        margin-bottom: 2px;
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-color: var(--rule);
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 4px;
+      }
+      .ph:hover {
+        text-decoration-color: var(--ink);
+      }
+      .cb .sum {
+        margin-top: 6px;
+        color: var(--ink2);
+        font-size: 16px;
+      }
+      .cb .pk {
+        margin-top: 6px;
+      }
+      mark {
+        background: var(--hla);
+        color: var(--on);
+        padding: 0 0.14em;
+        border-radius: 2px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      .wires {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .wires path {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .idle path {
+        stroke: var(--wire);
+        stroke-width: 1.2;
+      }
+      .idle .pv {
+        stroke: var(--ink2);
+        stroke-width: 1.5;
+      }
+      .hl path {
+        stroke: var(--hla);
+        stroke-width: 13;
+      }
+      .ink path {
+        stroke: var(--on);
+        stroke-width: 1.7;
+      }
+      .dot {
+        fill: var(--wire);
+      }
+      .dot.on {
+        fill: var(--on);
+      }
+      .pin {
+        fill: var(--bg);
+        stroke: var(--ink);
+        stroke-width: 1.4;
+      }
+      .pin.on {
+        fill: var(--hl);
+        stroke: var(--on);
+      }
+      .anim .on {
+        animation: pop 0.3s 0.3s both;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+        }
+      }
+
+      .co {
+        padding-top: clamp(44px, 5.5vw, 88px);
+      }
+      .coh {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+        gap: 10px 48px;
+        align-items: end;
+        padding-bottom: 16px;
+        margin-bottom: clamp(28px, 3.5vw, 44px);
+        border-bottom: 2px solid var(--ink);
+      }
+      .coh h2 {
+        font-weight: 700;
+        font-size: clamp(38px, 4.6vw, 56px);
+        line-height: 1;
+        letter-spacing: -0.015em;
+      }
+      .coh p {
+        margin: 0;
+        color: var(--ink2);
+        max-width: 42em;
+      }
+      .st > h3 {
+        font-weight: 700;
+        font-size: clamp(24px, 2.7vw, 32px);
+        line-height: 1.08;
+        letter-spacing: -0.01em;
+        max-width: 26em;
+        margin-bottom: clamp(18px, 2.4vw, 28px);
+      }
+      .st + .st,
+      .st + .mini {
+        margin-top: clamp(36px, 4.5vw, 60px);
+        padding-top: clamp(36px, 4.5vw, 60px);
+        border-top: 1px solid var(--rule);
+      }
+      .sub {
+        margin: clamp(36px, 4.5vw, 60px) 0 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--rule);
+        font: 600 20px/1.2 var(--cd);
+        color: var(--ink2);
+      }
+      .coh + .sub {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+      }
+      .mini {
+        display: grid;
+        gap: 28px clamp(24px, 4vw, 56px);
+      }
+      .m2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .m3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .ms h3 {
+        font-weight: 600;
+        font-size: 22px;
+        line-height: 1.15;
+        margin-bottom: 8px;
+      }
+      .ms p {
+        margin: 0;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 36px clamp(32px, 5vw, 72px);
+        align-items: start;
+      }
+      .txt p {
+        margin: 0 0 14px;
+        max-width: 38em;
+      }
+      .txt b {
+        font-weight: 600;
+      }
+      figure {
+        margin: 0;
+      }
+      .fh {
+        font: 600 19px/1.25 var(--cd);
+        margin: 0 0 14px;
+      }
+      .cap {
+        margin: 12px 0 0;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--ink2);
+      }
+      .cap .tag {
+        margin-right: 8px;
+      }
+      .figs {
+        display: grid;
+        gap: 36px;
+      }
+      .figrow {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10em, 1fr));
+        gap: 20px 28px;
+      }
+      .figrow.col {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .fv {
+        display: block;
+        font: 700 clamp(34px, 3.8vw, 48px) / 1 var(--cd);
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .fl {
+        display: block;
+        margin-top: 6px;
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--ink2);
+      }
+      .fl .tag {
+        margin-left: 4px;
+      }
+      .ba {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 22px;
+      }
+      .ba > div {
+        padding: 12px 14px;
+        border: 1.5px dashed var(--ink2);
+      }
+      .ba > div + div {
+        border: 1.5px solid var(--hl);
+      }
+      .bal {
+        margin: 0 0 4px;
+        font: 600 17px/1.2 var(--cd);
+      }
+      .ba p {
+        margin: 0;
+      }
+      .pairg {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 48px clamp(32px, 5vw, 72px);
+        align-items: start;
+      }
+      .pairg .coh {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .cw {
+        position: relative;
+        --nw: min(58%, 290px);
+      }
+      .cw.cz {
+        --nw: min(52%, 270px);
+      }
+      .chain {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .chain li {
+        position: relative;
+        height: 62px;
+      }
+      .chain li:last-child {
+        height: 40px;
+      }
+      .node {
+        display: flex;
+        align-items: center;
+        width: var(--nw);
+        height: 40px;
+        padding: 0 12px;
+        border: 1.5px solid var(--ink);
+        background: var(--bg);
+        font: 600 17px/1.05 var(--cd);
+      }
+      .node.k {
+        background: var(--hla);
+        color: var(--on);
+        border-color: var(--on);
+      }
+      .edge {
+        position: absolute;
+        left: 20px;
+        top: 40px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        padding-left: 14px;
+        font-size: 14px;
+        color: var(--ink2);
+        white-space: nowrap;
+      }
+      .edge::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 5px;
+        border-left: 1.5px solid var(--ink);
+      }
+      .edge::after {
+        content: "";
+        position: absolute;
+        left: -4.2px;
+        bottom: 0;
+        border-style: solid;
+        border-width: 6px 5px 0;
+        border-color: var(--ink) transparent transparent;
+      }
+      .noway {
+        position: absolute;
+        left: var(--nw);
+        top: 82px;
+        height: 248px;
+        width: 28px;
+        border: 1.5px dashed var(--ink2);
+        border-left: 0;
+      }
+      .noway::before {
+        content: "✕";
+        position: absolute;
+        right: -11px;
+        top: 50%;
+        width: 20px;
+        height: 20px;
+        margin-top: -10px;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--ink);
+        font: 700 13px/1 var(--tx);
+      }
+      .noway span {
+        position: absolute;
+        left: 40px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 6.5em;
+        font-size: 14px;
+        line-height: 1.25;
+        color: var(--ink2);
+      }
+      .dlq {
+        position: absolute;
+        left: calc(var(--nw) + 40px);
+        top: 182px;
+        width: min(11em, calc(100% - var(--nw) - 40px));
+        padding: 5px 10px;
+        border: 1.5px dashed var(--ink2);
+        background: var(--bg);
+        font: 600 16px/1.15 var(--cd);
+      }
+      .dlq small {
+        display: block;
+        font: 400 13px/1.3 var(--tx);
+        color: var(--ink2);
+      }
+      .dlq::before {
+        content: "";
+        position: absolute;
+        right: 100%;
+        top: 21px;
+        width: 40px;
+        border-top: 1.5px dashed var(--ink2);
+      }
+      .rows {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 10px 14px;
+        align-items: center;
+      }
+      .row {
+        display: contents;
+      }
+      .rl {
+        font-size: 14px;
+        line-height: 1.25;
+        color: var(--ink2);
+      }
+      .track {
+        position: relative;
+        height: 24px;
+      }
+      .fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        min-width: 3px;
+        background: var(--ink);
+      }
+      .rv {
+        font: 700 30px/1 var(--cd);
+        text-align: right;
+        white-space: nowrap;
+      }
+      .tm {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 32px;
+      }
+      .blk {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .blk i {
+        width: 26px;
+        height: 26px;
+        background: var(--ink);
+        border: 1.5px solid var(--ink);
+      }
+      .blk.out i {
+        background: none;
+        border-style: dashed;
+        border-color: var(--ink2);
+      }
+      .tm span {
+        font-size: 14px;
+        color: var(--ink2);
+      }
+      .dur {
+        margin-bottom: clamp(28px, 4vw, 44px);
+      }
+      .durg {
+        display: grid;
+        grid-template-columns: minmax(0, 15em) minmax(0, 1fr) minmax(0, 12em);
+        align-items: center;
+      }
+      .dr,
+      .ax {
+        display: contents;
+      }
+      .dl,
+      .dt,
+      .dv {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .dl {
+        padding-right: 16px;
+        font-size: 16px;
+        line-height: 1.3;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+      }
+      .dt {
+        position: relative;
+        height: 100%;
+        min-height: 58px;
+      }
+      .seg {
+        position: absolute;
+        top: 50%;
+        height: 22px;
+        margin-top: -11px;
+        left: 0;
+        background: var(--ink);
+      }
+      .seg.tail {
+        opacity: 0.3;
+      }
+      .seg.ar {
+        background: repeating-linear-gradient(
+          135deg,
+          var(--ink2) 0 1.5px,
+          transparent 1.5px 6px
+        );
+        box-shadow: inset 0 0 0 1px var(--ink2);
+      }
+      .dv {
+        padding-left: 16px;
+        font-size: 15px;
+        line-height: 1.3;
+        align-self: stretch;
+      }
+      .dv b {
+        font: 700 20px/1.1 var(--cd);
+      }
+      .dv .tag {
+        display: flex;
+        margin-top: 3px;
+      }
+      .tk {
+        position: relative;
+        height: 24px;
+        font-size: 13px;
+        color: var(--ink2);
+      }
+      .tk i {
+        position: absolute;
+        top: 5px;
+        font-style: normal;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      .tk i:first-child {
+        transform: none;
+      }
+      .tk i:last-child {
+        transform: translateX(-100%);
+      }
+      .rb {
+        list-style: none;
+        margin: 0 0 16px;
+        padding: 0;
+      }
+      .rb li {
+        position: relative;
+        padding: 6px 0 6px 22px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .rb li::before {
+        content: "";
+        position: absolute;
+        left: 1px;
+        top: 15px;
+        width: 8px;
+        height: 8px;
+        border: 1.5px solid var(--ink);
+        border-radius: 50%;
+      }
+
+      .navy {
+        background: var(--navy);
+        --bg: var(--navy);
+        --ink: #eef1f7;
+        --ink2: #b5bfd5;
+        --rule: #34466e;
+        --hla: #ffc300;
+        --on: #14213d;
+        color: var(--ink);
+      }
+      .seq ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        counter-reset: s;
+      }
+      .seq li {
+        counter-increment: s;
+        position: relative;
+        padding: 3px 0 20px 46px;
+      }
+      .seq li::before {
+        content: counter(s);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border: 1.5px solid var(--ink);
+        border-radius: 50%;
+        background: var(--bg);
+        font: 600 16px/1 var(--cd);
+      }
+      .seq li::after {
+        content: "";
+        position: absolute;
+        left: 14.5px;
+        top: 30px;
+        bottom: 0;
+        border-left: 1.5px solid var(--ink);
+      }
+      .seq li b {
+        font: 700 22px/1 var(--cd);
+      }
+      .res {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        margin: 0;
+      }
+      .rt {
+        flex: 1 1 14em;
+      }
+      .big {
+        font: 700 clamp(40px, 5vw, 56px) / 1 var(--cd);
+        background: var(--hl);
+        color: #14213d;
+        padding: 4px 12px;
+        white-space: nowrap;
+      }
+      .lgrid {
+        display: grid;
+        grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr);
+        border-top: 1px solid var(--rule);
+      }
+      .ll {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-right: 12px;
+        font: 600 18px/1.1 var(--cd);
+        border-bottom: 1px solid var(--rule);
+      }
+      .ll small {
+        font: 400 13px/1.3 var(--tx);
+        color: var(--ink2);
+      }
+      .lt {
+        position: relative;
+        height: 54px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .lt::after {
+        content: "";
+        position: absolute;
+        left: var(--f);
+        top: -1px;
+        bottom: -1px;
+        border-left: 1.5px dashed var(--hl);
+      }
+      .lt i {
+        position: absolute;
+        font-style: normal;
+      }
+      .scan {
+        top: 10px;
+        bottom: 10px;
+        background: var(--hl);
+        color: #14213d;
+        display: grid;
+        place-items: center;
+        font: 600 15px/1 var(--cd);
+        border-radius: 2px;
+      }
+      .scan b,
+      .ps b {
+        font-weight: 600;
+      }
+      .trk {
+        top: 20px;
+        bottom: 20px;
+        border: 1.5px solid var(--ink);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--ink) 18%, transparent);
+      }
+      .tks {
+        top: 16px;
+        bottom: 16px;
+        background: repeating-linear-gradient(
+          90deg,
+          var(--ink) 0 1.5px,
+          transparent 1.5px 12px
+        );
+      }
+      .flag {
+        top: 9px;
+        bottom: 9px;
+        width: 5px;
+        margin-left: -2px;
+        background: var(--hl);
+      }
+      .ps {
+        top: 12px;
+        bottom: 12px;
+        border: 1.5px solid var(--ink);
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        background: var(--bg);
+      }
+      .cols3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px clamp(24px, 4vw, 48px);
+        margin-top: 28px;
+      }
+      .cols3 h3 {
+        font-weight: 600;
+        font-size: 21px;
+        margin-bottom: 4px;
+      }
+      .cols3 p {
+        margin: 0;
+      }
+      .res2 {
+        margin: 24px 0 0;
+        max-width: 50em;
+      }
+      .res2 .tag {
+        margin-left: 6px;
+      }
+
+      .foot .wrap {
+        border-top: 1px solid var(--rule);
+        padding-top: 28px;
+      }
+      .last {
+        margin: 0 0 24px;
+        max-width: 46em;
+        font-weight: 500;
+      }
+      .fr {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px 32px;
+        font-size: 16px;
+      }
+      .fr p {
+        margin: 0;
+      }
+
+      @media (max-width: 860px) {
+        .board {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .needs {
+          position: static;
+        }
+        .comps {
+          grid-column: 1;
+          grid-row: 2;
+          margin-top: 28px;
+          padding-left: 26px;
+        }
+        .menu {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .grp {
+          flex-basis: 100%;
+          margin: 12px 0 0;
+        }
+        .menu button {
+          width: auto;
+          min-height: 44px;
+          padding: 8px 12px;
+          border: 1px solid var(--rule);
+          border-radius: 4px;
+          font-size: 18px;
+        }
+        .menu [aria-checked="true"] {
+          border-color: var(--ink);
+        }
+        .tracing {
+          display: block;
+          margin: 0 0 12px;
+          font: 600 19px/1.25 var(--cd);
+        }
+        .tracing span {
+          background: var(--hla);
+          color: var(--on);
+          padding: 0 0.2em;
+          border-radius: 2px;
+        }
+        .hg {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 760px) {
+        .two,
+        .cols3,
+        .m2,
+        .m3,
+        .pairg,
+        .coh {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 700px) {
+        .lt b {
+          display: none;
+        }
+      }
+      @media (max-width: 600px) {
+        .durg {
+          grid-template-columns: minmax(0, 1fr) 8.5em;
+        }
+        .dl {
+          grid-column: 1/-1;
+          border-bottom: 0;
+          padding-bottom: 0;
+        }
+        .dt {
+          min-height: 46px;
+        }
+        .dv {
+          padding-left: 12px;
+        }
+        .rv {
+          font-size: 26px;
+        }
+        .tk .mid {
+          display: none;
+        }
+        .ba {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="band head" id="top">
+      <div class="wrap hg">
+        <div>
+          <h1>Abdallah</h1>
+          <p class="lede">
+            Software engineer at Sanofi and founder of Alethio, after embedded
+            systems, health tech at Padoa and energy analytics at Citron. Based
+            near Paris, working in French and English. Pick what you’re hiring
+            for and follow the wire to the work that proves it.
+          </p>
+        </div>
+        <div class="tb">
+          <dl>
+            <div>
+              <dt>Drawing</dt>
+              <dd>Career schematic</dd>
+            </div>
+            <div>
+              <dt>Prepared for</dt>
+              <dd>Forward Deployed Engineering, Anthropic</dd>
+            </div>
+            <div>
+              <dt>Revision</dt>
+              <dd>November 2026</dd>
+            </div>
+          </dl>
+          <div class="lg">
+            <p>Figures are marked by how I know them</p>
+            <div class="tags">
+              <span class="tag m">measured or actual</span
+              ><span class="tag b">blind test</span
+              ><span class="tag o">observed</span
+              ><span class="tag e">estimate</span
+              ><span class="tag a">my assessment</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section
+        class="band bb"
+        aria-label="Hiring needs wired to the roles that show them"
+      >
+        <div class="board" id="board">
+          <div class="needs" id="needs">
+            <h2 id="needs-h">What are you hiring for?</h2>
+            <div
+              class="menu"
+              id="menu"
+              role="radiogroup"
+              aria-labelledby="needs-h"
+            ></div>
+          </div>
+          <div class="comps" id="comps">
+            <h2>Where it shows up</h2>
+            <p class="tracing" id="trace" aria-hidden="true"></p>
+          </div>
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+          <p class="sr" id="live" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="band co" id="sanofi" aria-labelledby="h-sanofi">
+        <div class="wrap">
+          <header class="coh">
+            <h2 id="h-sanofi">Sanofi</h2>
+            <p>
+              Software engineer on GenAI and document intelligence, now. A
+              regulated pharma company where seven teams worked on
+              regulatory-document tools.
+            </p>
+          </header>
+
+          <article class="st" id="s-opportunity">
+            <h3>
+              Six-month documents were worth fixing, and Claude was the way in
+            </h3>
+            <div class="two">
+              <div class="txt">
+                <p>
+                  <b>The opportunity.</b> Some regulatory documents took about
+                  six months to produce, and finishing them sooner could be
+                  worth millions of euros a day.
+                </p>
+                <p>
+                  <b>What stood in the way.</b> An unintuitive editor where
+                  users configured AI blocks by hand, and an AI architecture of
+                  complex prompting and retrieval built around the limits of
+                  older models.
+                </p>
+                <p>
+                  <b>Getting Claude in.</b> I worked with the platform and legal
+                  teams to enable Claude inside Sanofi. Its capabilities helped
+                  with exactly those limits: context management, retrieval
+                  complexity and extensive prompting.
+                </p>
+              </div>
+              <div class="figrow col">
+                <div>
+                  <span class="fv">6 months</span
+                  ><span class="fl"
+                    >roughly how long some regulatory documents took to
+                    produce</span
+                  >
+                </div>
+                <div>
+                  <span class="fv">€ millions a day</span
+                  ><span class="fl"
+                    >potential value of finishing them sooner
+                    <span class="tag e">estimate</span></span
+                  >
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="st" id="s-agent">
+            <h3>
+              A shared agent that can’t free-write took active users from 23 to
+              3,000 in a month
+            </h3>
+            <div class="two">
+              <div class="txt">
+                <p>
+                  <b>The bet.</b> The platform already had typed capabilities
+                  and tools. I believed newer models could take on more of the
+                  orchestration when given suitable tools, so exposing those
+                  capabilities to an agent could replace a lot of feature
+                  development.
+                </p>
+                <p>
+                  <b>The objection.</b> Product stakeholders worried that an
+                  agent would write compliance documents freely, outside the
+                  required process. Explaining the architecture didn’t change
+                  the picture in their heads.
+                </p>
+                <p>
+                  <b>Going to the users.</b> I asked product to connect me with
+                  users, to test my own hypothesis: either the agent solves a
+                  real problem, or I learn what product understood that I had
+                  missed. Users struggled to configure the AI blocks used for
+                  generation, often misconfigured them, and hit friction that
+                  stopped them from finishing. I documented it, found the
+                  influential business and product people who worked closest to
+                  users, and met each product team individually before
+                  committing to a shared design.
+                </p>
+                <p>
+                  <b>The architecture.</b> A configurable agent library that
+                  every document team integrates on its own. Every team gets the
+                  same reading capabilities, and unrestricted writing is
+                  disabled. Each team builds its own document-generation tools,
+                  which enforce its compliance requirements. Requests the agent
+                  can’t serve are logged, so teams see which tool to build next.
+                </p>
+                <p>
+                  <b>The proof.</b> A POC with a mode for each document type and
+                  its generation restrictions, behind a feature flag so
+                  stakeholders could try it themselves. They valued the
+                  information they could get out through the agent, the end of
+                  manual AI-block configuration and the drop in friction. Using
+                  it made the architecture click, and they endorsed it.
+                </p>
+                <p>
+                  <b>What changed.</b> Active users went from 23 to 3,000 within
+                  a month. The agent was the only new feature and became the
+                  most-used path; the older features stayed available, but users
+                  rarely went there or stayed long. The project went from seven
+                  teams to four, with consolidation toward one in progress, and
+                  people were reassigned to other projects. Plenty is left to
+                  build, and keeping the people who create value lets the
+                  company deliver more.
+                </p>
+              </div>
+              <div class="figs">
+                <figure
+                  aria-label="The shared agent can only reach a document through a team’s own tools and the existing generation workflow"
+                >
+                  <figcaption class="fh">
+                    How a compliance document gets written
+                  </figcaption>
+                  <div class="cw">
+                    <ol class="chain">
+                      <li>
+                        <span class="node">User</span
+                        ><span class="edge">asks in chat</span>
+                      </li>
+                      <li>
+                        <span class="node">Shared agent library</span
+                        ><span class="edge">picks a mode</span>
+                      </li>
+                      <li>
+                        <span class="node">Document-type mode</span
+                        ><span class="edge">exposes the team’s tools</span>
+                      </li>
+                      <li>
+                        <span class="node">Team’s generation tools</span
+                        ><span class="edge">call</span>
+                      </li>
+                      <li>
+                        <span class="node k">Existing generation workflow</span
+                        ><span class="edge">produces</span>
+                      </li>
+                      <li><span class="node">Compliance document</span></li>
+                    </ol>
+                    <div class="noway" aria-hidden="true">
+                      <span>no free writing</span>
+                    </div>
+                  </div>
+                  <p class="cap">
+                    Every team shares the agent’s reading; each team’s own tools
+                    decide what gets written. Requests no tool can serve are
+                    logged as the next tool to build.
+                  </p>
+                </figure>
+                <figure>
+                  <figcaption class="fh">Active users</figcaption>
+                  <div class="rows">
+                    <div class="row">
+                      <span class="rl">Before the agent</span
+                      ><span class="track"
+                        ><span class="fill" style="width: 0.77%"></span></span
+                      ><span class="rv">23</span>
+                    </div>
+                    <div class="row">
+                      <span class="rl">One month later</span
+                      ><span class="track"
+                        ><span class="fill" style="width: 100%"></span></span
+                      ><span class="rv">3,000</span>
+                    </div>
+                  </div>
+                  <p class="cap">
+                    <span class="tag m">measured</span>Google Analytics. The
+                    agent was the only new feature in that month.
+                  </p>
+                </figure>
+                <figure>
+                  <figcaption class="fh">Teams on the project</figcaption>
+                  <div class="tm">
+                    <div>
+                      <div class="blk"><i></i><i></i><i></i><i></i></div>
+                      <span>4 teams remain, consolidating toward 1</span>
+                    </div>
+                    <div>
+                      <div class="blk out"><i></i><i></i><i></i></div>
+                      <span>3 teams’ people moved to other projects</span>
+                    </div>
+                  </div>
+                  <p class="cap">Seven teams became four. Nobody was let go.</p>
+                </figure>
+              </div>
+            </div>
+          </article>
+
+          <article class="st" id="s-infra">
+            <h3>
+              One document platform for seven teams, shipped on the security
+              team’s terms
+            </h3>
+            <figure class="dur">
+              <figcaption class="fh">
+                Complying cost weeks. Fighting first would have cost months.
+              </figcaption>
+              <div class="durg">
+                <div class="dr">
+                  <span class="dl">AWS, my first choice</span
+                  ><span class="dt"
+                    ><i class="seg" style="width: 1.7%"></i
+                    ><i
+                      class="seg tail"
+                      style="left: 1.7%; width: 0.8%"
+                    ></i></span
+                  ><span class="dv"
+                    ><b>2–3 days</b><span class="tag e">estimate</span></span
+                  >
+                </div>
+                <div class="dr">
+                  <span class="dl">OpenShift, as required</span
+                  ><span class="dt"
+                    ><i class="seg" style="width: 17.5%"></i
+                    ><i
+                      class="seg tail"
+                      style="left: 17.5%; width: 5.8%"
+                    ></i></span
+                  ><span class="dv"
+                    ><b>3–4 weeks</b><span class="tag m">actual</span></span
+                  >
+                </div>
+                <div class="dr">
+                  <span class="dl">Escalate, then OpenShift anyway</span
+                  ><span class="dt"
+                    ><i class="seg ar" style="width: 75%"></i
+                    ><i class="seg" style="left: 75%; width: 17.5%"></i
+                    ><i
+                      class="seg tail"
+                      style="left: 92.5%; width: 5.8%"
+                    ></i></span
+                  ><span class="dv"
+                    ><b>about 3 months</b>, then
+                    <span class="nw">3–4 weeks</span
+                    ><span class="tag e">estimate</span></span
+                  >
+                </div>
+                <div class="ax">
+                  <span></span
+                  ><span class="tk"
+                    ><i style="left: 0">0</i
+                    ><i class="mid" style="left: 25%">1 month</i
+                    ><i style="left: 50%">2 months</i
+                    ><i class="mid" style="left: 75%">3 months</i
+                    ><i style="left: 100%">4 months</i></span
+                  ><span></span>
+                </div>
+              </div>
+              <p class="cap">
+                Solid bars run to the low end of each range, the lighter tail to
+                the high end. Hatched is time spent escalating.
+              </p>
+            </figure>
+            <div class="two">
+              <div class="txt">
+                <p>
+                  <b>The choice.</b> I evaluated Microsoft Word add-ins against
+                  ONLYOFFICE and chose ONLYOFFICE for control over the
+                  interface, document styling and extensibility. Styling
+                  mattered: dedicated teams are responsible for formatting
+                  regulatory documents.
+                </p>
+                <p>
+                  <b>The hosting argument.</b> I wanted AWS, where the
+                  infrastructure already existed; my estimate was two or three
+                  days. The security and platform teams required OpenShift,
+                  where they had established and controlled the security
+                  standards they wanted held across teams. There, my permissions
+                  were restricted, progress depended on other teams’ emails and
+                  interventions, and Argo CD wasn’t available for an automated
+                  deployment others could reproduce. I made the case to the
+                  teams, including the OpenShift architecture lead: more effort
+                  now, more maintenance later. They held their position.
+                  Escalating could have taken three months by my estimate and
+                  likely ended the same way, so I accepted the requirement and
+                  invested in continuity instead.
+                </p>
+              </div>
+              <div class="txt">
+                <p>
+                  <b>What I built.</b> Secure multi-tenant infrastructure on
+                  OpenShift; document-level transactions to cope with API
+                  instability and concurrent operations; collaborative editing
+                  that keeps documents consistent; compatibility with Microsoft
+                  Word; and a reusable internal package covering interfaces,
+                  routes, storage configuration and document operations. I
+                  documented every feature and maintained the package as
+                  adoption grew, until all seven teams shared it.
+                </p>
+                <p>
+                  <b>What I left behind.</b> A runbook written during the
+                  deployment, so the next team can reproduce it without
+                  rediscovering the process:
+                </p>
+                <ul class="rb">
+                  <li>The deployment and redeployment procedure</li>
+                  <li>Dependencies and access restrictions</li>
+                  <li>Who to contact at each stage</li>
+                  <li>The emails and requests that move each step forward</li>
+                  <li>
+                    Waiting times, bottlenecks and operational difficulties
+                  </li>
+                </ul>
+                <p>
+                  <b>Under the hood.</b> OOMKill diagnosis, Pod Security
+                  Admission policies, TLS termination and custom CA
+                  certificates.
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="band co navy" id="alethio" aria-labelledby="h-alethio">
+        <div class="wrap">
+          <header class="coh">
+            <h2 id="h-alethio">Alethio</h2>
+            <p>
+              Founder and sole engineer, now. An AI diagnostic assistant for
+              construction and heavy-equipment technicians, tested in the field
+              at Kiloutou. <a href="https://alethio.fr">alethio.fr</a>
+            </p>
+          </header>
+
+          <article class="st" id="s-kiloutou">
+            <h3>
+              What I saw at Kiloutou made the agent’s advice doable in the field
+            </h3>
+            <div class="two">
+              <div class="txt">
+                <p>
+                  <b>The problem.</b> Alethio recommended electrical
+                  measurements that were technically valid but hard to do in
+                  practice: technicians had to locate individual pins, find
+                  wires inside large harnesses and get hold of measurement
+                  equipment.
+                </p>
+                <p>
+                  <b>What I saw.</b> During field testing at Kiloutou,
+                  technicians often had identical working machines and spare
+                  components on hand.
+                </p>
+                <p>
+                  <b>The change.</b> I changed the agent’s system prompt to put
+                  practical alternatives first when appropriate: safe component
+                  substitution, and comparing behavior against a working
+                  machine. A small technical change, built on a much better
+                  understanding of the users’ environment.
+                </p>
+                <p>
+                  <b>What I can claim.</b> Both figures were measured after the
+                  change. It wasn’t a controlled experiment, so I don’t claim
+                  the prompt alone caused them.
+                </p>
+              </div>
+              <div>
+                <div class="figrow">
+                  <div>
+                    <span class="fv">−50%</span
+                    ><span class="fl">messages to reach a fix</span>
+                  </div>
+                  <div>
+                    <span class="fv">+5</span
+                    ><span class="fl"
+                      >machines repaired per technician each month</span
+                    >
+                  </div>
+                </div>
+                <p class="cap">
+                  <span class="tag m">measured, not a controlled test</span>
+                </p>
+                <div class="ba">
+                  <div>
+                    <p class="bal">Advice before</p>
+                    <p>
+                      A precise electrical measurement: find the pin, find the
+                      wire in the harness, get the meter.
+                    </p>
+                  </div>
+                  <div>
+                    <p class="bal">Advice after, when appropriate</p>
+                    <p>
+                      A safe component swap, or a comparison with an identical
+                      working machine.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="st" id="s-tracing">
+            <h3>
+              A tracing tool answered 100 of 100 schematic questions correctly
+              in a blind test
+            </h3>
+            <div class="two">
+              <div class="txt">
+                <p>
+                  <b>The problem.</b> Heavy-equipment schematics are large and
+                  complex, and models struggle to read them directly.
+                </p>
+                <p>
+                  <b>The tool.</b> I built a tracing capability that Alethio’s
+                  agent uses to interpret those schematics. To me it’s the key
+                  example of extending a model’s capabilities through a
+                  specialized tool.
+                </p>
+                <p>
+                  <b>The limits.</b> The result holds for this test set.
+                  Checking answers by hand is slow, which capped its size, and
+                  I’d like to run a larger one.
+                </p>
+                <p>
+                  <b>In front of customers.</b> When prospects ask whether
+                  ChatGPT or Claude could replace Alethio, I pick schematics
+                  where the comparison caught the general models making mistakes
+                  and show Alethio’s answer on the same one. It makes the value
+                  concrete, and one prospect has said they intend to buy.
+                </p>
+              </div>
+              <figure class="seq">
+                <figcaption class="fh">How the blind test ran</figcaption>
+                <ol>
+                  <li><b>50</b> complex schematics, picked at random</li>
+                  <li><b>100</b> questions about them</li>
+                  <li>
+                    Alethio, ChatGPT and Claude answer every question. Alethio’s
+                    agent was written before the test and not tuned on it.
+                  </li>
+                  <li>
+                    A review page I built with Claude Code shows each schematic
+                    and the answers, hiding which system gave which
+                  </li>
+                  <li>
+                    I check each answer against the schematic and pick the
+                    correct one
+                  </li>
+                </ol>
+                <p class="res">
+                  <span class="big">100 / 100</span
+                  ><span class="rt"
+                    >Alethio was correct every time, and its answer was the one
+                    I picked. <span class="tag b">blind test</span></span
+                  >
+                </p>
+              </figure>
+            </div>
+          </article>
+
+          <article class="st" id="s-camera">
+            <h3>
+              Camera guidance stays cheap because the expensive model only looks
+              when it has to
+            </h3>
+            <figure
+              class="lanes"
+              aria-label="Over one session the VLM scans twice, SAM 3.1 tracks continuously and JEV checks often, flagging the moment a rescan is needed"
+            >
+              <figcaption class="fh">
+                One guidance session, left to right
+              </figcaption>
+              <div class="lgrid" style="--f: 58%">
+                <span class="ll">VLM<small>understands</small></span>
+                <span class="lt"
+                  ><i class="scan" style="left: 0; width: 12%"><b>scan</b></i
+                  ><i class="scan" style="left: 60%; width: 12%"
+                    ><b>rescan</b></i
+                  ></span
+                >
+                <span class="ll">SAM 3.1<small>tracks</small></span>
+                <span class="lt"
+                  ><i class="trk" style="left: 12%; right: 0"></i
+                ></span>
+                <span class="ll">JEV<small>watches</small></span>
+                <span class="lt"
+                  ><i class="tks" style="left: 12%; right: 0"></i
+                  ><i class="flag" style="left: 58%"></i
+                ></span>
+                <span class="ll">Technician<small>follows</small></span>
+                <span class="lt"
+                  ><i class="ps" style="left: 58%; width: 14%"
+                    ><b>pause</b></i
+                  ></span
+                >
+              </div>
+              <p class="cap">
+                At the dashed line, JEV flags a change, the agent asks the
+                technician to pause, and the VLM takes a fresh look. A sketch of
+                the flow, not measured data.
+              </p>
+            </figure>
+            <div class="cols3">
+              <div>
+                <h3>VLM understands</h3>
+                <p>
+                  Produces the initial visual interpretation, the map or the
+                  path, and scans again when needed. It’s the expensive step.
+                </p>
+              </div>
+              <div>
+                <h3>SAM 3.1 tracks</h3>
+                <p>
+                  Follows the relevant mask through the video between scans.
+                </p>
+              </div>
+              <div>
+                <h3>JEV watches</h3>
+                <p>
+                  Inspects the video more often and helps decide when the agent
+                  should ask the technician to pause for another VLM scan.
+                </p>
+              </div>
+            </div>
+            <p class="res2">
+              The feature helps technicians follow instructions through their
+              phone camera. Because the expensive model only looks when it has
+              to, it runs at very low cost while keeping quality high.<span
+                class="tag a"
+                >my assessment</span
+              >
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="band co" id="padoa" aria-labelledby="h-padoa">
+        <div class="wrap">
+          <header class="coh">
+            <h2 id="h-padoa">Padoa</h2>
+            <p>
+              Full-stack engineer for three years, then back as a freelance
+              contractor. Health tech used by doctors, built by about 200
+              developers in squads with designers but no product managers, so
+              developers owned requirements, features and tickets.
+            </p>
+          </header>
+          <p class="sub">Back as a freelance contractor</p>
+          <article class="st" id="s-sign">
+            <h3>
+              Digital signatures for five million users, with 15,000 signed on
+              launch day
+            </h3>
+            <div class="two">
+              <div class="txt">
+                <p>
+                  <b>The requirement.</b> Occupational-health documents that
+                  used to be signed on paper needed traceable digital
+                  signatures. The rules varied by document type: who can sign,
+                  who can sign on someone else’s behalf, and whether the doctor,
+                  the employee or both must sign.
+                </p>
+                <p>
+                  <b>Organizing it.</b> I worked through the requirements with
+                  designers, management, developers and business stakeholders,
+                  wrote the tickets, split the work across sub-squads, estimated
+                  it, and separated what had to ship from what could wait.
+                </p>
+                <p>
+                  <b>Building it.</b> APIs first. Business rules isolated in
+                  pure functions and heavily unit-tested, with the critical ones
+                  reviewed directly with product. A minimum scope for business
+                  validation, iterations on misunderstood requirements, wrong
+                  interpretations and bugs, then business sign-off before
+                  production.
+                </p>
+                <p>
+                  <b>Afterwards.</b> The second phase shipped with the same
+                  method and rolled out successfully.
+                </p>
+              </div>
+              <div>
+                <div class="figrow">
+                  <div>
+                    <span class="fv">5 million</span
+                    ><span class="fl">users in scope</span>
+                  </div>
+                  <div>
+                    <span class="fv">15,000</span
+                    ><span class="fl"
+                      >signatures on launch day
+                      <span class="tag m">actual</span></span
+                    >
+                  </div>
+                </div>
+                <p class="fh" style="margin-top: 28px">Launch readiness</p>
+                <ul class="rb">
+                  <li>Logging and alerts on every exposed service</li>
+                  <li>
+                    Kibana dashboards for API calls, signatures and customer
+                    activity
+                  </li>
+                  <li>Support team trained, with escalation procedures</li>
+                  <li>
+                    Engineers on early-morning coverage for service opening
+                  </li>
+                  <li>
+                    The whole team on call on launch day, with new feature work
+                    paused
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
+          <div class="mini m2">
+            <article class="ms" id="s-ble">
+              <h3>
+                Working with the Chrome team on Bluetooth for medical devices
+              </h3>
+              <p>
+                Chromium’s experimental Bluetooth Low Energy APIs weren’t stable
+                enough for Padoa’s connected medical devices, especially around
+                BLE server advertisements. I investigated the browser’s
+                behavior, worked directly with the Chrome team and contributed
+                to Chromium to help resolve it.
+              </p>
+            </article>
+            <article class="ms" id="s-mv3">
+              <h3>
+                A staged Manifest V3 migration across the Chromebook fleet
+              </h3>
+              <p>
+                The fleet authenticated into Padoa’s system through a browser
+                extension built on Manifest V2, which was being deprecated, so a
+                failed migration could break device authentication everywhere. I
+                migrated it to V3, split the fleet into deployment groups,
+                validated the first group before expanding, and ran the whole
+                migration myself.
+              </p>
+            </article>
+          </div>
+          <p class="sub">Full-stack engineer, three years</p>
+          <div class="mini m3">
+            <article class="ms" id="s-waiting">
+              <h3>
+                A virtual waiting room, because a doctor switched
+                teleconsultation off
+              </h3>
+              <p>
+                During COVID I worked with doctors and external teams, including
+                Doctolib, on teleconsultation. On a field visit I watched a
+                doctor disable it: incoming calls were too disruptive, so
+                assistants redirected patients to the phone. I introduced a
+                virtual waiting room that tests the patient’s camera, microphone
+                and connection first, then replaces the ringing call with a
+                discreet count of patients waiting. Doctors start when they’re
+                ready, without an assistant in the loop.
+              </p>
+            </article>
+            <article class="ms" id="s-measure">
+              <h3>Measurements without leaving the office</h3>
+              <p>
+                On another visit, doctors were leaving their offices to take
+                measurements on a shared computer connected to medical devices,
+                logging in and out each time. They had built a workaround
+                instead of reporting it. I separated the measurement application
+                from the clinical one: doctors request measurements remotely,
+                assistants take them through a dedicated interface and see only
+                what was requested, and doctors keep the original flow.
+              </p>
+            </article>
+            <article class="ms" id="s-chromebook">
+              <h3>
+                From iPads to cheaper Chromebooks, without dropping the iPads
+              </h3>
+              <p>
+                Padoa wanted cheaper Chromebooks and one PWA instead of a
+                separate native iPad app, but the video provider couldn’t
+                deliver the camera features through the PWA on iPad. I wrote a
+                native Objective-C plugin, a language I hadn’t specialized in,
+                that renders the video natively and syncs its position, size and
+                visibility with the web interface through events, so it looks
+                built in, chat included.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="band co" id="citron" aria-labelledby="h-citron">
+        <div class="wrap">
+          <header class="coh">
+            <h2 id="h-citron">Citron</h2>
+            <p>
+              Tech lead of 23 developers across frontend and backend, for a year
+              and a half. Software that analyzed electricity consumption and
+              recommended energy savings, using sensors deployed across France.
+            </p>
+          </header>
+          <article class="st" id="s-ingest">
+            <h3>One ingestion pipeline for sensors from many providers</h3>
+            <div class="two">
+              <div class="txt">
+                <p>
+                  Sensors from different providers produced different data that
+                  had to be collected, processed, normalized and stored in one
+                  place.
+                </p>
+                <p>
+                  I built provider-specific connectors, set up RabbitMQ-based
+                  ingestion with routing to the right processing connector, used
+                  dead-letter queues to catch processing failures, and stored
+                  normalized data in ClickHouse for analysis.
+                </p>
+                <p>
+                  I owned the ingestion and the storage integration, not the
+                  administration of ClickHouse itself.
+                </p>
+              </div>
+              <figure
+                aria-label="Sensor data flows through provider connectors and RabbitMQ to processing connectors and ClickHouse, with failures sent to a dead-letter queue"
+              >
+                <figcaption class="fh">
+                  How sensor data reaches ClickHouse
+                </figcaption>
+                <div class="cw cz">
+                  <ol class="chain">
+                    <li>
+                      <span class="node">Sensors, several providers</span
+                      ><span class="edge">collected by</span>
+                    </li>
+                    <li>
+                      <span class="node">Provider connectors</span
+                      ><span class="edge">publish to</span>
+                    </li>
+                    <li>
+                      <span class="node">RabbitMQ ingestion</span
+                      ><span class="edge">routes to</span>
+                    </li>
+                    <li>
+                      <span class="node">Processing connectors</span
+                      ><span class="edge">normalize into</span>
+                    </li>
+                    <li><span class="node k">ClickHouse</span></li>
+                  </ol>
+                  <div class="dlq">
+                    Dead-letter queue<small>on processing failure</small>
+                  </div>
+                </div>
+              </figure>
+            </div>
+          </article>
+          <article class="st" id="s-team">
+            <h3>Standards that spread across a team of 23</h3>
+            <div class="two">
+              <div class="txt">
+                <p>
+                  The challenge was keeping engineering standards consistent and
+                  spreading good practices across a large team. I focused on
+                  making sure developers understood how their technologies work
+                  underneath, not just their APIs.
+                </p>
+              </div>
+              <ul class="rb">
+                <li>Architecture decision records (ADRs)</li>
+                <li>
+                  Code ownership, with developers championing specific practices
+                  and technical areas
+                </li>
+                <li>Linters and automated checks to enforce standards</li>
+                <li>
+                  Advanced training sessions on TypeScript, Angular and Redux
+                </li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="band co" aria-label="ENGIE and embedded systems">
+        <div class="wrap pairg">
+          <div id="engie">
+            <header class="coh">
+              <h2>ENGIE</h2>
+              <p>Senior full-stack engineer, three months.</p>
+            </header>
+            <article class="ms" id="s-engie">
+              <h3>I left a job that needed a junior, and recommended one</h3>
+              <p>
+                I was hired as a senior full-stack engineer after a senior-level
+                interview process. Once there, I found the team needed a junior
+                frontend developer. My cost was out of proportion to the value
+                the role required, so I left and recommended a junior frontend
+                developer who fit it better.
+              </p>
+            </article>
+          </div>
+          <div id="embedded">
+            <header class="coh">
+              <h2>Embedded systems</h2>
+              <p>
+                Embedded software engineer for two years, across several
+                assignments.
+              </p>
+            </header>
+            <article class="ms" id="s-embedded">
+              <h3>Where I learned how code really runs</h3>
+              <p>
+                I designed embedded software around real product requirements,
+                and on one assignment spotted a requirement and came up with a
+                mesh-network architecture for it on my own. Those years gave me
+                everything below the application: logic gates, processor
+                architecture, machine instructions, assembly and memory
+                management, and how runtimes like V8 and native software end up
+                executing on hardware.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="band foot">
+      <div class="wrap">
+        <p class="last">
+          Across every role the habit is the same: check that the requirement
+          solves the real problem, build the fix, and own its deployment and
+          adoption. I’ve been coding since 2009 and writing production code
+          since 2019. Today I mostly direct Claude Code the way I directed a
+          team at Citron, and keep the architecture and its long-term side
+          effects as my job.
+        </p>
+        <div class="fr">
+          <p>
+            <b>Abdallah</b>, near Paris. Software engineer at Sanofi, founder of
+            <a href="https://alethio.fr">Alethio</a>.
+          </p>
+          <p><a href="#top">Back to the schematic</a></p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      {
+        const $ = (s, r = document) => r.querySelector(s),
+          $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const ENC = [
+          ["now", "Now", "Sanofi and Alethio, in parallel"],
+          ["before", "Before", "most recent first"],
+        ];
+        const C = [
+          {
+            id: "sanofi",
+            g: "now",
+            t: "Sanofi",
+            y: "now",
+            r: "Software engineer, GenAI and document intelligence",
+            s: "Brought Claude in, built the shared document platform and agent. 23 to 3,000 active users in a month.",
+            a: "sanofi",
+          },
+          {
+            id: "alethio",
+            g: "now",
+            t: "Alethio",
+            y: "now",
+            r: "Founder and sole engineer",
+            s: "AI diagnostics for construction-equipment technicians, shaped by field tests at Kiloutou.",
+            a: "alethio",
+          },
+          {
+            id: "padoa",
+            g: "before",
+            t: "Padoa",
+            y: "3 years + freelance",
+            r: "Full-stack engineer, later freelance contractor",
+            s: "Field visits with doctors, a Chromium contribution, signatures for five million users.",
+            a: "padoa",
+          },
+          {
+            id: "engie",
+            g: "before",
+            t: "ENGIE",
+            y: "3 months",
+            r: "Senior full-stack engineer",
+            s: "Left after three months and recommended a junior who fit the role better.",
+            a: "engie",
+          },
+          {
+            id: "citron",
+            g: "before",
+            t: "Citron",
+            y: "1.5 years",
+            r: "Tech lead, 23 developers",
+            s: "Led a team building energy analytics from sensors across France.",
+            a: "citron",
+          },
+          {
+            id: "embedded",
+            g: "before",
+            t: "Embedded systems",
+            y: "2 years",
+            r: "Embedded software engineer",
+            s: "Mesh networking, assembly and memory: how code really runs on hardware.",
+            a: "embedded",
+          },
+        ];
+        const G = [
+          "The role",
+          "Customers and the field",
+          "Organizations",
+          "Engineering",
+        ];
+        const T = [
+          {
+            id: "end-to-end",
+            g: 0,
+            n: "Forward deployed, end to end",
+            p: {
+              sanofi: [
+                [
+                  "Discover, prototype, get adopted",
+                  "Watched users and met each product team before committing to a design, shipped a POC behind a feature flag, and saw active users go from <mark>23 to 3,000</mark> in a month.",
+                  "m",
+                  "measured",
+                  "s-agent",
+                ],
+              ],
+              alethio: [
+                [
+                  "Field test, small change",
+                  "Testing at Kiloutou showed technicians had working machines and spare parts at hand, so I changed the agent to use them. Afterwards, conversations needed <mark>half the messages</mark> to reach a fix.",
+                  "m",
+                  "measured, not a controlled test",
+                  "s-kiloutou",
+                ],
+              ],
+              padoa: [
+                [
+                  "Spot the workaround nobody reported",
+                  "On a field visit I watched a doctor switch teleconsultation off because calls were too disruptive. I designed a virtual waiting room so doctors take patients when they’re ready.",
+                  "",
+                  "",
+                  "s-waiting",
+                ],
+              ],
+            },
+          },
+          {
+            id: "field",
+            g: 1,
+            n: "Field discovery",
+            p: {
+              sanofi: [
+                [
+                  "Go and watch the users",
+                  "Users struggled to configure the AI blocks, often got them wrong and stalled before generating anything. Seeing that made the case for the agent.",
+                  "o",
+                  "observed",
+                  "s-agent",
+                ],
+              ],
+              alethio: [
+                [
+                  "What technicians actually have at hand",
+                  "At Kiloutou, technicians often had identical working machines and spare parts, so when appropriate the agent now suggests safe swaps and comparisons before hard-to-reach measurements.",
+                  "",
+                  "",
+                  "s-kiloutou",
+                ],
+              ],
+              padoa: [
+                [
+                  "Watch the doctor, not the ticket",
+                  "A doctor had disabled teleconsultation because incoming calls were too disruptive. The virtual waiting room checks the patient’s setup first and shows a discreet count of who’s waiting.",
+                  "",
+                  "",
+                  "s-waiting",
+                ],
+                [
+                  "The workaround nobody reported",
+                  "Doctors walked to a shared computer to take measurements, logging in and out each time. Now they request a measurement and an assistant takes it.",
+                  "",
+                  "",
+                  "s-measure",
+                ],
+              ],
+            },
+          },
+          {
+            id: "adoption",
+            g: 1,
+            n: "Driving adoption",
+            p: {
+              sanofi: [
+                [
+                  "23 to 3,000 active users in a month",
+                  "The agent removed manual AI-block configuration, became the most-used path, and the old paths went quiet.",
+                  "m",
+                  "measured",
+                  "s-agent",
+                ],
+              ],
+              alethio: [
+                [
+                  "Shorter conversations, more repairs",
+                  "After the field-driven change, conversations took <mark>50% fewer messages</mark> to reach a fix, and each technician repaired five more machines a month.",
+                  "m",
+                  "measured, not a controlled test",
+                  "s-kiloutou",
+                ],
+              ],
+              padoa: [
+                [
+                  "15,000 signatures on launch day",
+                  "Digital signatures for a five-million-user base, launched with dashboards, alerts, trained support and the whole team on call.",
+                  "m",
+                  "actual",
+                  "s-sign",
+                ],
+              ],
+            },
+          },
+          {
+            id: "value",
+            g: 1,
+            n: "Business value and cost",
+            p: {
+              sanofi: [
+                [
+                  "Months of work, millions a day",
+                  "Some regulatory documents took about six months. Finishing them sooner could be worth millions of euros a day, which made the editor and the AI architecture worth fixing.",
+                  "e",
+                  "estimate",
+                  "s-opportunity",
+                ],
+              ],
+              alethio: [
+                [
+                  "The expensive model only when needed",
+                  "In camera guidance, tracking and lighter monitoring carry the video, so the VLM only runs when the scene needs a fresh look.",
+                  "a",
+                  "my assessment",
+                  "s-camera",
+                ],
+              ],
+              padoa: [
+                [
+                  "Cheaper hardware, same features",
+                  "To move from iPads to cheaper Chromebooks on one PWA, I wrote a native Objective-C plugin that kept video calls working on the existing iPads.",
+                  "",
+                  "",
+                  "s-chromebook",
+                ],
+              ],
+              engie: [
+                [
+                  "Worth less than I cost",
+                  "Hired as a senior engineer, I found the team needed a junior frontend developer. I left after three months and recommended one who fit.",
+                  "",
+                  "",
+                  "s-engie",
+                ],
+              ],
+            },
+          },
+          {
+            id: "politics",
+            g: 2,
+            n: "Enterprise politics",
+            p: {
+              sanofi: [
+                [
+                  "Pick the battle",
+                  "I wanted AWS; the security and platform teams required OpenShift. I argued the cost, then shipped on their platform in <mark>3–4 weeks</mark> instead of an estimated three months of escalation.",
+                  "m",
+                  "actual",
+                  "s-infra",
+                ],
+                [
+                  "Let a working demo win the argument",
+                  "Product pictured an agent free-writing compliance documents, and explaining didn’t help. I met each team and let stakeholders try a POC behind a feature flag. They endorsed it.",
+                  "",
+                  "",
+                  "s-agent",
+                ],
+              ],
+              padoa: [
+                [
+                  "Align business, design and squads",
+                  "For digital signatures I worked through the requirements with management, designers and business stakeholders, and had the critical rules reviewed by product before launch.",
+                  "",
+                  "",
+                  "s-sign",
+                ],
+              ],
+            },
+          },
+          {
+            id: "compliance",
+            g: 2,
+            n: "Compliance and regulation",
+            p: {
+              sanofi: [
+                [
+                  "Reading is shared, writing is not",
+                  "Every team gets the agent’s reading capabilities; unrestricted writing is disabled. Each team builds its own generation tools that enforce its compliance requirements.",
+                  "",
+                  "",
+                  "s-agent",
+                ],
+                [
+                  "Bringing Claude in with legal",
+                  "Worked with the platform and legal teams to enable Claude inside Sanofi.",
+                  "",
+                  "",
+                  "s-opportunity",
+                ],
+              ],
+              padoa: [
+                [
+                  "Signature rules you can trace",
+                  "Who signs, who can sign for someone else, and whether the doctor, the employee or both must sign varied by document type. I isolated those rules in pure, heavily tested functions and reviewed them with product.",
+                  "",
+                  "",
+                  "s-sign",
+                ],
+                [
+                  "Assistants see only what was asked",
+                  "Assistants take the measurements doctors request, without access to the rest of the medical examination.",
+                  "",
+                  "",
+                  "s-measure",
+                ],
+              ],
+            },
+          },
+          {
+            id: "staff",
+            g: 2,
+            n: "Staff-level engineering",
+            p: {
+              sanofi: [
+                [
+                  "One platform for seven teams",
+                  "Chose ONLYOFFICE over Word add-ins, deployed it multi-tenant on OpenShift with document-level transactions, and packaged it so all seven teams built on it.",
+                  "",
+                  "",
+                  "s-infra",
+                ],
+                [
+                  "A shared agent library",
+                  "One configurable agent library each document team integrates on its own, with unsupported requests logged so teams know which tool to build next. The project went from <mark>seven teams to four</mark>.",
+                  "",
+                  "",
+                  "s-agent",
+                ],
+              ],
+              citron: [
+                [
+                  "Standards that spread",
+                  "Introduced architecture decision records, code ownership with developers championing practices, and automated checks across a team of 23.",
+                  "",
+                  "",
+                  "s-team",
+                ],
+              ],
+            },
+          },
+          {
+            id: "leadership",
+            g: 2,
+            n: "Technical leadership",
+            p: {
+              padoa: [
+                [
+                  "Scope it, split it, ship it",
+                  "For digital signatures I wrote the tickets, divided the work across sub-squads, estimated it, and separated what had to ship from what could wait.",
+                  "",
+                  "",
+                  "s-sign",
+                ],
+              ],
+              citron: [
+                [
+                  "Leading 23 developers",
+                  "Tech lead across frontend and backend. I introduced ADRs, code ownership with developers championing specific practices and areas, and linters and automated checks to enforce standards.",
+                  "",
+                  "",
+                  "s-team",
+                ],
+                [
+                  "Teach the mechanism, not the API",
+                  "Ran advanced training on TypeScript, Angular and Redux, focused on how the tools work underneath rather than how to call them.",
+                  "",
+                  "",
+                  "s-team",
+                ],
+              ],
+            },
+          },
+          {
+            id: "beyond-the-model",
+            g: 3,
+            n: "Solving what Claude can’t do alone",
+            p: {
+              sanofi: [
+                [
+                  "Retire the old workarounds",
+                  "The old setup leaned on complex prompting and retrieval built around older models’ limits. With Claude and typed tools, the agent takes on more of the orchestration itself.",
+                  "",
+                  "",
+                  "s-opportunity",
+                ],
+              ],
+              alethio: [
+                [
+                  "Give the model a tool",
+                  "Large, complex schematics are hard for models to read directly. I built a tracing tool for the agent: <mark>100 of 100</mark> correct in a blind test.",
+                  "b",
+                  "blind test",
+                  "s-tracing",
+                ],
+                [
+                  "Compose models, one job each",
+                  "A VLM understands the scene, SAM 3.1 tracks the relevant mask, and JEV watches the video and flags when the technician should pause for a fresh scan.",
+                  "",
+                  "",
+                  "s-camera",
+                ],
+              ],
+            },
+          },
+          {
+            id: "evals",
+            g: 3,
+            n: "Evals and evidence",
+            p: {
+              sanofi: [
+                [
+                  "Attribution, not coincidence",
+                  "Why I credit the agent for 3,000 active users: it was the only new feature, it became the most-used path, and the old paths went quiet in Google Analytics.",
+                  "o",
+                  "observed",
+                  "s-agent",
+                ],
+              ],
+              alethio: [
+                [
+                  "A blind test",
+                  "50 schematics picked at random, 100 questions, three systems. A review page I built with Claude Code hid which system answered; I checked each against the schematic. Alethio got <mark>all 100</mark> right.",
+                  "b",
+                  "blind test",
+                  "s-tracing",
+                ],
+                [
+                  "Say what the data doesn’t prove",
+                  "After the Kiloutou change, messages to a fix halved and repairs went up. I report both, and that it wasn’t a controlled experiment.",
+                  "m",
+                  "measured, not a controlled test",
+                  "s-kiloutou",
+                ],
+              ],
+            },
+          },
+          {
+            id: "reliability",
+            g: 3,
+            n: "Shipping reliably at scale",
+            p: {
+              sanofi: [
+                [
+                  "Transactions on an unstable API",
+                  "Document-level transactions to cope with API instability and concurrent operations, keeping collaborative edits consistent.",
+                  "",
+                  "",
+                  "s-infra",
+                ],
+              ],
+              padoa: [
+                [
+                  "Launch day for five million users",
+                  "Logging and alerts, Kibana dashboards, trained support with escalation paths, early-morning coverage, and feature work paused for launch: <mark>15,000 signatures</mark> that day.",
+                  "m",
+                  "actual",
+                  "s-sign",
+                ],
+                [
+                  "A fleet migration in stages",
+                  "Chromebooks authenticated through a Manifest V2 extension facing deprecation. I moved it to V3 and rolled out group by group, validating each before expanding.",
+                  "",
+                  "",
+                  "s-mv3",
+                ],
+              ],
+              citron: [
+                [
+                  "Ingestion that expects failure",
+                  "Provider-specific connectors, RabbitMQ routing, dead-letter queues for failed processing, and normalized data in ClickHouse.",
+                  "",
+                  "",
+                  "s-ingest",
+                ],
+              ],
+            },
+          },
+          {
+            id: "low-level",
+            g: 3,
+            n: "Low-level engineering",
+            p: {
+              padoa: [
+                [
+                  "Into Chromium itself",
+                  "Chromium’s experimental Bluetooth Low Energy APIs weren’t stable enough for Padoa’s medical devices. I investigated, worked with the Chrome team and contributed to Chromium.",
+                  "",
+                  "",
+                  "s-ble",
+                ],
+                [
+                  "Native video beside a web app",
+                  "An Objective-C plugin, a first for me, that renders video natively, separate from the PWA, and syncs its position, size and visibility through events.",
+                  "",
+                  "",
+                  "s-chromebook",
+                ],
+              ],
+              embedded: [
+                [
+                  "From logic gates up",
+                  "Two years of embedded software: processor architecture, machine instructions, assembly, memory management, and how runtimes like V8 run on hardware.",
+                  "",
+                  "",
+                  "s-embedded",
+                ],
+                [
+                  "A mesh network of my own design",
+                  "Spotted a product requirement and designed a mesh-network architecture to meet it, on my own initiative.",
+                  "",
+                  "",
+                  "s-embedded",
+                ],
+              ],
+            },
+          },
+        ];
+
+        const menu = $("#menu"),
+          comps = $("#comps"),
+          svg = $("#wires"),
+          board = $("#board"),
+          needs = $("#needs"),
+          trace = $("#trace"),
+          live = $("#live");
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)"),
+          wideQ = matchMedia("(min-width: 861px)");
+        let cur = "",
+          sig = "",
+          hover = "";
+
+        menu.innerHTML = G.map(
+          (g, gi) =>
+            `<p class="grp">${g}</p>` +
+            T.filter((t) => t.g === gi)
+              .map(
+                (t) =>
+                  `<button type="button" role="radio" id="need-${t.id}" data-t="${t.id}" aria-checked="false" tabindex="-1"><span class="lbl">${t.n}</span></button>`,
+              )
+              .join(""),
+        ).join("");
+        comps.insertAdjacentHTML(
+          "beforeend",
+          ENC.map(
+            ([g, name, note]) =>
+              `<div class="encl"><p class="encl-h"><b>${name}</b>${note}</p>` +
+              C.filter((c) => c.g === g)
+                .map(
+                  (c) =>
+                    `<article class="comp" id="c-${c.id}"><div class="ch"><h3><a href="#${c.a}">${c.t}</a></h3><span class="yr">${c.y}</span></div><p class="role">${c.r}</p><div class="cb"></div></article>`,
+                )
+                .join("") +
+              "</div>",
+          ).join(""),
+        );
+
+        const f = (n) => Math.round(n * 10) / 10;
+        const hRoute = (x0, y0, xl, x1, y1) => {
+          const dy = y1 - y0;
+          if (Math.abs(dy) < 1.5) return `M${x0} ${y0}H${x1}`;
+          const s = dy > 0 ? 1 : -1,
+            r = f(Math.min(7, Math.abs(dy) / 2));
+          return `M${x0} ${y0}H${f(xl - r)}Q${xl} ${y0} ${xl} ${f(y0 + s * r)}V${f(y1 - s * r)}Q${xl} ${y1} ${f(xl + r)} ${y1}H${x1}`;
+        };
+        const vRoute = (xb, ys, x1, y1) => {
+          const r = f(Math.min(7, (y1 - ys) / 2));
+          return `M${xb} ${ys}V${f(y1 - r)}Q${xb} ${y1} ${f(xb + r)} ${y1}H${x1}`;
+        };
+
+        function draw(anim) {
+          const B = board.getBoundingClientRect();
+          const rel = (el) => {
+            const r = el.getBoundingClientRect();
+            return {
+              l: r.left - B.left,
+              r: r.right - B.left,
+              t: r.top - B.top,
+              b: r.bottom - B.top,
+            };
+          };
+          const t0 = T.find((t) => t.id === cur);
+          const pins = C.map((c) => {
+            const r = rel($("#c-" + c.id));
+            return { id: c.id, x: f(r.l), y: f(r.t + 25), on: !!t0.p[c.id] };
+          });
+          const W = [],
+            D = [],
+            P = [];
+          if (wideQ.matches) {
+            const x0 = f(rel(needs).r),
+              gw = Math.min(...pins.map((p) => p.x)) - x0,
+              m = Math.min(26, gw / 5),
+              step = (gw - 2 * m) / (T.length - 1),
+              join = {};
+            T.forEach((t, i) => {
+              const b = rel($("#need-" + t.id)),
+                y0 = f((b.t + b.b) / 2),
+                xl = f(x0 + m + i * step),
+                on = t.id === cur,
+                ys = [];
+              P.push({ x: x0, y: y0, on });
+              pins.forEach((p) => {
+                if (!t.p[p.id]) return;
+                W.push({ t: t.id, on, d: hRoute(x0, y0, xl, p.x, p.y) });
+                ys.push(p.y);
+                (join[p.id] = join[p.id] || []).push({ x: xl, on });
+              });
+              const lo = Math.min(y0, ...ys),
+                hi = Math.max(y0, ...ys);
+              [y0, ...ys].forEach((y) => {
+                if (y > lo + 1 && y < hi - 1) D.push({ x: xl, y, on });
+              });
+            });
+            pins.forEach((p) =>
+              (join[p.id] || [])
+                .sort((a, b) => a.x - b.x)
+                .slice(1)
+                .forEach((j) => D.push({ x: j.x, y: p.y, on: j.on })),
+            );
+          } else {
+            const L = rel(trace),
+              xb = f(rel(comps).l + 9),
+              ys = f((L.t + L.b) / 2);
+            P.push({ x: xb, y: ys, on: true });
+            pins.forEach((p, i) => {
+              W.push({ t: "", on: p.on, d: vRoute(xb, ys, p.x, p.y) });
+              if (i < pins.length - 1)
+                D.push({
+                  x: xb,
+                  y: p.y,
+                  on: p.on && pins.slice(i + 1).some((q) => q.on),
+                });
+            });
+          }
+          const s = cur + "|" + W.map((w) => w.d).join("");
+          if (!anim && s === sig) return;
+          sig = s;
+          svg.setAttribute("viewBox", `0 0 ${f(B.width)} ${f(B.height)}`);
+          const act = W.filter((w) => w.on);
+          svg.innerHTML =
+            `<g class="idle">${W.map((w) => `<path data-t="${w.t}"${w.t && w.t === hover && !w.on ? ' class="pv"' : ""} d="${w.d}"/>`).join("")}</g><g class="hl">${act.map((w) => `<path d="${w.d}"/>`).join("")}</g><g class="ink">${act.map((w) => `<path d="${w.d}"/>`).join("")}</g>` +
+            D.map(
+              (d) =>
+                `<circle class="dot${d.on ? " on" : ""}" cx="${d.x}" cy="${d.y}" r="2.6"/>`,
+            ).join("") +
+            P.concat(pins)
+              .map(
+                (p) =>
+                  `<circle class="pin${p.on ? " on" : ""}" cx="${p.x}" cy="${p.y}" r="4.5"/>`,
+              )
+              .join("");
+          svg.classList.toggle("anim", !!anim);
+          if (anim)
+            $$(".hl path,.ink path", svg).forEach((p) => {
+              const L = p.getTotalLength();
+              p.style.strokeDasharray = `${L}px ${L}px`;
+              p.animate(
+                [{ strokeDashoffset: `${L}px` }, { strokeDashoffset: "0px" }],
+                { duration: L / 1.1, easing: "linear" },
+              );
+            });
+        }
+
+        function select(id, anim) {
+          const t = T.find((x) => x.id === id) || T[0];
+          cur = t.id;
+          $$("button", menu).forEach((b) => {
+            const on = b.dataset.t === cur;
+            b.setAttribute("aria-checked", on);
+            b.tabIndex = on ? 0 : -1;
+          });
+          trace.innerHTML = `<span>${t.n}</span>`;
+          let k = 0;
+          C.forEach((c) => {
+            const el = $("#c-" + c.id),
+              p = t.p[c.id];
+            el.classList.toggle("live", !!p);
+            el.classList.toggle("dim", !p);
+            if (p) k++;
+            $(".cb", el).innerHTML = p
+              ? p
+                  .map(
+                    (x) =>
+                      `<div class="pf"><a class="ph" href="#${x[4]}">${x[0]}</a><p>${x[1]}</p>${x[2] ? `<p class="pk"><span class="tag ${x[2]}">${x[3]}</span></p>` : ""}</div>`,
+                  )
+                  .join("")
+              : `<p class="sum">${c.s}</p>`;
+          });
+          live.textContent = `${t.n}: ${k} ${k === 1 ? "role" : "roles"} highlighted.`;
+          draw(anim);
+        }
+
+        function pick(id) {
+          select(id, !reduce.matches);
+          try {
+            if (location.hash.slice(1) !== id) location.hash = id;
+          } catch (e) {}
+          if (!wideQ.matches) {
+            const r = comps.getBoundingClientRect();
+            if (r.top > innerHeight * 0.55)
+              comps.scrollIntoView({
+                behavior: reduce.matches ? "auto" : "smooth",
+                block: "start",
+              });
+          }
+        }
+        function setHover(id) {
+          if (id === hover) return;
+          hover = id;
+          $$(".idle path", svg).forEach((p) =>
+            p.classList.toggle("pv", !!id && p.dataset.t === id && id !== cur),
+          );
+        }
+
+        menu.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (b) pick(b.dataset.t);
+        });
+        menu.addEventListener("keydown", (e) => {
+          const bs = $$("button", menu),
+            n = bs.length,
+            i = bs.findIndex((b) => b.dataset.t === cur);
+          let j = -1;
+          if (e.key === "ArrowDown" || e.key === "ArrowRight") j = (i + 1) % n;
+          else if (e.key === "ArrowUp" || e.key === "ArrowLeft")
+            j = (i - 1 + n) % n;
+          else if (e.key === "Home") j = 0;
+          else if (e.key === "End") j = n - 1;
+          if (j < 0) return;
+          e.preventDefault();
+          bs[j].focus();
+          pick(bs[j].dataset.t);
+        });
+        menu.addEventListener("pointerover", (e) => {
+          const b = e.target.closest("button");
+          setHover(b ? b.dataset.t : "");
+        });
+        menu.addEventListener("pointerleave", () => setHover(""));
+        addEventListener("hashchange", () => {
+          const h = location.hash.slice(1);
+          if (h !== cur && T.some((t) => t.id === h))
+            select(h, !reduce.matches);
+        });
+
+        const h0 = location.hash.slice(1);
+        select(T.some((t) => t.id === h0) ? h0 : "end-to-end", false);
+        const ro = new ResizeObserver(() => draw(false));
+        [board, comps, needs].forEach((el) => ro.observe(el));
+        let raf = 0;
+        addEventListener(
+          "scroll",
+          () => {
+            if (raf || !wideQ.matches) return;
+            raf = requestAnimationFrame(() => {
+              raf = 0;
+              draw(false);
+            });
+          },
+          { passive: true },
+        );
+        let introDone = false;
+        const intro = () => {
+          if (introDone) return;
+          introDone = true;
+          requestAnimationFrame(() => draw(!reduce.matches));
+        };
+        addEventListener("load", () => {
+          (document.fonts ? document.fonts.ready : Promise.resolve()).then(
+            intro,
+          );
+        });
+        setTimeout(intro, 1500);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,83 @@
+/* The maze guide's own pieces, inside the portfolio chat's panel (../interview-chat/interview-chat.module.css), whose
+   colours they use: a proposed change waiting for the reader's yes, and what the page did. */
+
+.card {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--chip-edge);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--bubble);
+  font-size: 15px;
+  line-height: 1.4;
+  animation: rise 0.3s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font: 600 12px/1.2 var(--cd);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.cardBody {
+  margin: 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+.cardFoot {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.done {
+  border-left-color: var(--dot);
+}
+.done .cardFoot {
+  color: var(--dot);
+}
+.off {
+  opacity: 0.6;
+  border-left-color: var(--rule);
+}
+.off .cardHead {
+  color: var(--ink2);
+}
+
+.outcome {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  margin: 8px 0 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dot) 16%, transparent);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.outcome svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--dot);
+}
+.bad {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.bad svg {
+  color: var(--accent);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

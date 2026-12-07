@@ -22,6 +22,7 @@ export const SCHEMATIC_HTML = `<header class="band head" id="top">
       </div>
       <div class="ct"><span>Contact</span><a href="https://github.com/MeddahAbdellah" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.linkedin.com/in/meddahabdallah/" target="_blank" rel="noreferrer">LinkedIn</a><a href="/cv_meddah_abdallah.pdf" target="_blank">Résumé (PDF)</a><a href="tel:+33769238622">07 69 23 86 22</a></div>
       <div class="ln"><span>Language</span><a href="/" hreflang="en" lang="en" aria-current="page">English</a><a href="/fr/" hreflang="fr" lang="fr">Français</a></div>
+      <div class="ln"><span>Writing</span><a href="/articles/">Articles</a><a href="/articles/invisible-maze/">The Invisible Maze</a></div>
     </div>
   </div>
 </header>

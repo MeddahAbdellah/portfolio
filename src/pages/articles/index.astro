@@ -1,0 +1,71 @@
+---
+// The articles: pieces hosted here first, then earlier ones published on Medium (src/lib/articles.ts).
+import { ARTICLES, ELSEWHERE } from "@/lib/articles";
+import "@/styles/palettes.css";
+import "@/styles/article.css";
+import { SEO } from "astro-seo";
+import SpeedInsights from "@vercel/speed-insights/astro";
+
+const site = "https://www.meddahabdallah.pro";
+const title = "Articles — Meddah Abdallah";
+const description = "How software gets built, and what AI changed about it, by software engineer Meddah Abdallah. Some of these you can play with.";
+---
+
+<!doctype html>
+<html lang="en" data-palette="carbon">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111114" />
+    <SEO
+      title={title}
+      description={description}
+      canonical={`${site}/articles/`}
+      openGraph={{ basic: { title, type: "website", image: `${site}${ARTICLES[0]?.cover ?? "/logo.png"}`, url: `${site}/articles/` }, optional: { description } }}
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" />
+  </head>
+  <body>
+    <div class="al">
+      <nav class="al-top" aria-label="Site">
+        <a href="/">← Meddah Abdallah</a>
+      </nav>
+      <h1>Articles</h1>
+      <p class="lede">How software gets built, and what AI changed about it. Some of these you can play with.</p>
+      {
+        ARTICLES.map((article) => (
+          <a class="feature" href={article.href}>
+            <img src={article.cover} alt={article.coverAlt} width="1200" height="630" />
+            <div class="txt">
+              <p class="kicker">{article.kicker}</p>
+              <h2>{article.title}</h2>
+              <p>{article.description}</p>
+              <p class="go">
+                <span>{article.cta} →</span>
+              </p>
+            </div>
+          </a>
+        ))
+      }
+      <h2 class="sub">Earlier, on Medium</h2>
+      <ul class="older">
+        {
+          ELSEWHERE.map((article) => (
+            <li>
+              <a href={article.link} target="_blank" rel="noreferrer">
+                {article.title}
+              </a>
+              <small>{article.subTitle}</small>
+              <p>{article.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <SpeedInsights />
+  </body>
+</html>

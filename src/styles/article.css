@@ -1,0 +1,57 @@
+/* ARTICLES  the list (/articles/) and an article with its guide (/articles/invisible-maze/), in the portfolio's look:
+   colours from the palette (src/styles/palettes.css), Barlow Condensed for titles and labels, Barlow for reading. */
+:root{color-scheme:light dark;--cd:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;--tx:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--tx);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h1,h2,h3{margin:0;font-family:var(--cd);text-wrap:balance}
+
+/* The list */
+.al{max-width:1080px;margin-inline:auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 72px}
+.al-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;font:600 17px/1.3 var(--cd)}
+.al-top a{text-decoration-color:var(--rule);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.al-top a:hover{text-decoration-color:var(--ink)}
+.al h1{font-weight:700;font-size:clamp(44px,7vw,68px);line-height:1;letter-spacing:-.015em;margin:32px 0 12px}
+.al .lede{margin:0 0 36px;max-width:34em;font-weight:500;color:var(--ink2)}
+.feature{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border:1.5px solid var(--ink);color:inherit;text-decoration:none;transition:box-shadow .2s,transform .2s}
+.feature:hover{box-shadow:8px 8px 0 var(--hla);transform:translate(-2px,-2px)}
+.feature img{display:block;width:100%;height:100%;min-height:240px;object-fit:cover;object-position:left bottom;background:#fff}
+.feature .txt{display:flex;flex-direction:column;gap:12px;padding:clamp(20px,3vw,32px);border-left:1.5px solid var(--ink)}
+.kicker{margin:0;font:600 14px/1.2 var(--cd);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.feature h2{font-weight:700;font-size:clamp(32px,4vw,44px);line-height:1.02}
+.feature p{margin:0}
+.go{margin-top:auto;padding-top:8px;font:700 19px/1.2 var(--cd)}
+.go span{display:inline-block;padding:2px .25em;background:var(--hla);color:var(--on)}
+.al .sub{margin:56px 0 4px;font-weight:600;font-size:26px}
+.older{list-style:none;margin:0;padding:0}
+.older li{padding:16px 0;border-bottom:1px solid var(--rule)}
+.older a{font:600 21px/1.25 var(--cd);text-decoration-color:var(--rule);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.older a:hover{text-decoration-color:var(--ink)}
+.older small{display:block;margin-top:2px;font-size:15px;color:var(--ink2)}
+.older p{margin:6px 0 0;max-width:46em;font-size:16px}
+@media (max-width:760px){
+.feature{grid-template-columns:minmax(0,1fr)}
+.feature img{min-height:0;aspect-ratio:1200/630}
+.feature .txt{border-left:0;border-top:1.5px solid var(--ink)}
+}
+
+/* An article with its guide: the piece on the left, the chat on the right (src/components/maze-chat), which reuses the
+   portfolio chat's panel. Its width stays put while the reader talks to it, so the piece doesn't reflow. */
+:root{--chat-w:max(340px,28vw)}
+:root[data-chat=open]{--chat-w:max(340px,28vw)}
+.ap{display:flex;align-items:flex-start;height:100dvh;overflow:hidden}
+.ap-main{flex:1 1 0;display:flex;flex-direction:column;height:100dvh}
+.ap-bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;padding:10px 20px 9px;border-bottom:1px solid var(--rule)}
+.ap-bar a{font:600 16px/1.3 var(--cd);text-decoration-color:var(--rule);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.ap-bar a:hover{text-decoration-color:var(--ink)}
+.ap-bar h1{font-weight:700;font-size:24px;line-height:1.15}
+.ap-bar p{margin:0;font-size:15px;color:var(--ink2)}
+.ap-frame{display:block;flex:1;width:100%;border:0;background:#fff}
+/* Phones: the chat is a bar along the bottom that opens into a full sheet. */
+@media (max-width:860px){
+.ap{display:block;height:auto;overflow:visible}
+.ap-main{height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px))}
+.ap-bar p{display:none}
+:root[data-chat=open] body{overflow:hidden}
+}

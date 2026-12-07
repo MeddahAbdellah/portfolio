@@ -1,0 +1,50 @@
+---
+// “The Invisible Maze”: the interactive piece on the left, its guide on the right.
+// The maze is a self-contained page in public/articles/invisible-maze/maze.html, framed from the same site so it can
+// tell the guide what the reader sees and apply the changes the reader confirms (src/components/maze-chat).
+import { MazeChat } from "@/components/maze-chat";
+import "@/styles/palettes.css";
+import "@/styles/article.css";
+import { SEO } from "astro-seo";
+import SpeedInsights from "@vercel/speed-insights/astro";
+
+const site = "https://www.meddahabdallah.pro";
+const url = `${site}/articles/invisible-maze/`;
+const title = "The Invisible Maze — Meddah Abdallah";
+const description =
+  "An interactive essay: your team builds a path through a maze it can’t see, toward users it can’t see. Why robustness built before you know where your users are is mostly wasted, and what AI changed. With a guide you can ask.";
+---
+
+<!doctype html>
+<html lang="en" data-palette="carbon">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111114" />
+    <SEO
+      title={title}
+      description={description}
+      canonical={url}
+      openGraph={{ basic: { title: "The Invisible Maze", type: "article", image: `${site}/articles/invisible-maze/cover.jpg`, url }, optional: { description } }}
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" />
+  </head>
+  <body>
+    <div class="ap">
+      <main class="ap-main">
+        <header class="ap-bar">
+          <a href="/articles/">← Articles</a>
+          <h1>The Invisible Maze</h1>
+          <p>An interactive essay by Meddah Abdallah, with a guide you can ask.</p>
+        </header>
+        <iframe class="ap-frame" id="maze-frame" src="/articles/invisible-maze/maze.html" title="The Invisible Maze: the interactive simulation"></iframe>
+      </main>
+      <MazeChat client:load />
+    </div>
+    <SpeedInsights />
+  </body>
+</html>
