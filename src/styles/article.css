@@ -47,6 +47,8 @@ h1,h2,h3{margin:0;font-family:var(--cd);text-wrap:balance}
 .ap-bar a:hover{text-decoration-color:var(--ink)}
 .ap-bar h1{font-weight:700;font-size:24px;line-height:1.15}
 .ap-bar p{margin:0;font-size:15px;color:var(--ink2)}
+.ap-reopen{align-self:center;margin:-6px 0 -6px auto}
+.ap-reopen:empty{display:none}
 .ap-frame{display:block;flex:1;width:100%;border:0;background:#fff}
 /* Phones: the chat is a bar along the bottom that opens into a full sheet. */
 @media (max-width:860px){

@@ -81,3 +81,63 @@
     transform: translateY(6px);
   }
 }
+
+/* Laptops: the reader can put the guide away, and the maze takes the whole width. A button at the right end of the
+   article's bar, where the guide's close button was, brings it back. Phones keep their bar along the bottom, which
+   already opens and closes the guide, so none of this applies below 861px, even after a resize while it's put away. */
+.reopen {
+  display: none;
+}
+@media (min-width: 861px) {
+  .panel.collapsed {
+    display: none;
+  }
+  .panel.back {
+    animation: back-in 0.35s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  }
+  .reopen {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 14px 4px 4px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: none;
+    color: var(--ink);
+    font: 600 16px/1.2 var(--cd);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .reopen:hover {
+    border-color: var(--hla);
+    background: var(--hla);
+    color: var(--on);
+  }
+}
+.reopenFace {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding-top: 1px;
+  border-radius: 50%;
+  background: var(--chat-accent);
+  color: var(--chat-on-accent);
+  font: 700 15px/1 var(--cd);
+}
+
+@keyframes back-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel.back {
+    animation: none;
+  }
+}
