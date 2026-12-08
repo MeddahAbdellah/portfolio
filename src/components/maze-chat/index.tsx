@@ -1,4 +1,5 @@
 import { Component, useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { ErrorInfo, FormEvent, KeyboardEvent, ReactNode } from "react";
 import { AlertCircle, ArrowUp, Check, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -11,7 +12,8 @@ import styles from "./maze-chat.module.css";
  * The guide beside “The Invisible Maze” (src/pages/articles/invisible-maze.astro). It looks like the portfolio's chat
  * and reuses its styles, but it talks to /api/maze-chat and to the maze itself: the maze (an iframe on the same site)
  * reports what the reader sees, which goes with every question, and applies the changes the guide makes. A knob change
- * is only proposed at first; it is applied once the reader confirms it in the chat.
+ * is only proposed at first; it is applied once the reader confirms it in the chat. On a laptop the reader can put the
+ * guide away to give the maze the whole width, and bring it back from the article's bar with the conversation intact.
  */
 
 type Change = { knobs: Record<string, unknown>; step: string | null; run: boolean; summary: string };
@@ -47,6 +49,7 @@ const T = {
   starters: ["What am I looking at?", "What’s the big idea behind this maze?", "Why is security the exception?", "Set my bets like a Fortress team"],
   newChat: "New chat",
   close: "Close the chat",
+  open: "Ask the guide",
   placeholder: "Ask about the maze…",
   inputLabel: "Your question for the maze guide",
   send: "Send",
@@ -77,6 +80,9 @@ const T = {
 const PHONE = "(max-width: 860px)";
 const isPhone = () => window.matchMedia(PHONE).matches;
 const FRAME_ID = "maze-frame";
+const PANEL_ID = "maze-guide";
+/** The spot in the article's bar for the button that brings the guide back (src/pages/articles/invisible-maze.astro). */
+const REOPEN_SLOT_ID = "maze-guide-reopen";
 
 /** Where the reader is, in a few words: shown under the guide's name, so the reader knows it can see. */
 function placeOf(state: PageState | null): string {
@@ -176,8 +182,13 @@ function MazeChatContent() {
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const followLog = useRef(true);
+  /** Laptops only: the reader put the guide away. It stays mounted, so the conversation and the maze link carry on. */
+  const [collapsed, setCollapsed] = useState(false);
+  const [reopenSlot, setReopenSlot] = useState<HTMLElement | null>(null);
+  const reopenRef = useRef<HTMLButtonElement>(null);
+  const toggled = useRef(false);
 
-  /** On a phone the chat is a bar that opens into a full sheet; on a laptop it always sits beside the maze. */
+  /** On a phone the chat is a bar that opens into a full sheet; on a laptop it sits beside the maze until put away. */
   const setOpen = useCallback((open: boolean) => {
     document.documentElement.dataset["chat"] = open ? "open" : "idle";
   }, []);
@@ -210,6 +221,15 @@ function MazeChatContent() {
       frame?.removeEventListener("load", hello);
     };
   }, [setOpen]);
+
+  useEffect(() => setReopenSlot(document.getElementById(REOPEN_SLOT_ID)), []);
+
+  // Focus follows the reader: to the button that brings the guide back, then to the question box once it's back.
+  useEffect(() => {
+    if (!toggled.current) return;
+    if (collapsed) reopenRef.current?.focus();
+    else inputRef.current?.focus();
+  }, [collapsed]);
 
   useEffect(() => {
     const element = logRef.current;
@@ -328,9 +348,20 @@ function MazeChatContent() {
     followLog.current = true;
   }
 
+  /** On a phone this folds the sheet back into the bar; on a laptop it puts the guide away. */
   function close() {
-    setOpen(false);
     inputRef.current?.blur();
+    if (isPhone()) {
+      setOpen(false);
+      return;
+    }
+    toggled.current = true;
+    setCollapsed(true);
+  }
+
+  function reopen() {
+    toggled.current = true;
+    setCollapsed(false);
   }
 
   function onComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -350,142 +381,156 @@ function MazeChatContent() {
   const waiting = loading && messages.at(-1)?.role === "user";
 
   return (
-    <aside
-      className={chat.chat}
-      aria-label={T.chat}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && isPhone()) close();
-      }}
-    >
-      <header className={chat.top}>
-        <Face className={chat.big} />
-        <div className={chat.who}>
-          <h2 className={chat.title}>{T.name}</h2>
-          <p className={chat.status} aria-live="polite">
-            {where}
-          </p>
-        </div>
-        <div className={chat.tools}>
-          {messages.length > 0 && (
-            <button type="button" className={chat.icon} onClick={reset} title={T.newChat} aria-label={T.newChat}>
-              <RotateCcw size={17} aria-hidden="true" />
-            </button>
-          )}
-          <button type="button" className={`${chat.icon} ${chat.close}`} title={T.close} aria-label={T.close} onClick={close}>
-            <X size={20} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
-
-      <div
-        ref={logRef}
-        className={chat.log}
-        onScroll={() => {
-          const element = logRef.current;
-          if (element) followLog.current = element.scrollHeight - element.scrollTop - element.clientHeight < 60;
+    <>
+      <aside
+        id={PANEL_ID}
+        className={`${chat.chat} ${styles.panel} ${collapsed ? styles.collapsed : toggled.current ? styles.back : ""}`}
+        aria-label={T.chat}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && isPhone()) close();
         }}
       >
-        <ol className={chat.thread} aria-live="polite" aria-busy={loading}>
-          <li className={`${chat.row} ${chat.bot}`}>
-            <Face />
-            <div className={chat.stack}>
-              <div className={chat.bubble}>
-                <span className={chat.sr}>{T.assistant}</span>
-                {T.welcome}
-              </div>
-            </div>
-          </li>
-          {messages.map((message, index) =>
-            message.role === "user" ? (
-              <li key={index} className={`${chat.row} ${chat.me}`}>
-                <p className={chat.mine}>
-                  <span className={chat.sr}>{T.you}</span>
-                  {message.content}
-                </p>
-              </li>
-            ) : (
-              <li key={index} className={`${chat.row} ${chat.bot}`}>
-                <Face />
-                <div className={chat.stack}>
-                  {message.content.trim() && (
-                    <div className={chat.bubble}>
-                      <span className={chat.sr}>{T.assistant}</span>
-                      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdown}>
-                        {message.content}
-                      </ReactMarkdown>
-                    </div>
-                  )}
-                  {message.proposal && <ProposalCard change={message.proposal} state={message.proposalState} />}
-                  {message.outcome && <OutcomeChip outcome={message.outcome} />}
-                </div>
-              </li>
-            ),
-          )}
-          {waiting && (
+        <header className={chat.top}>
+          <Face className={chat.big} />
+          <div className={chat.who}>
+            <h2 className={chat.title}>{T.name}</h2>
+            <p className={chat.status} aria-live="polite">
+              {where}
+            </p>
+          </div>
+          <div className={chat.tools}>
+            {messages.length > 0 && (
+              <button type="button" className={chat.icon} onClick={reset} title={T.newChat} aria-label={T.newChat}>
+                <RotateCcw size={17} aria-hidden="true" />
+              </button>
+            )}
+            <button type="button" className={chat.icon} title={T.close} aria-label={T.close} aria-controls={PANEL_ID} onClick={close}>
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
+        </header>
+
+        <div
+          ref={logRef}
+          className={chat.log}
+          onScroll={() => {
+            const element = logRef.current;
+            if (element) followLog.current = element.scrollHeight - element.scrollTop - element.clientHeight < 60;
+          }}
+        >
+          <ol className={chat.thread} aria-live="polite" aria-busy={loading}>
             <li className={`${chat.row} ${chat.bot}`}>
               <Face />
-              <div className={`${chat.bubble} ${chat.typing}`} role="status" aria-label={T.typing}>
-                <i />
-                <i />
-                <i />
+              <div className={chat.stack}>
+                <div className={chat.bubble}>
+                  <span className={chat.sr}>{T.assistant}</span>
+                  {T.welcome}
+                </div>
               </div>
             </li>
-          )}
-        </ol>
+            {messages.map((message, index) =>
+              message.role === "user" ? (
+                <li key={index} className={`${chat.row} ${chat.me}`}>
+                  <p className={chat.mine}>
+                    <span className={chat.sr}>{T.you}</span>
+                    {message.content}
+                  </p>
+                </li>
+              ) : (
+                <li key={index} className={`${chat.row} ${chat.bot}`}>
+                  <Face />
+                  <div className={chat.stack}>
+                    {message.content.trim() && (
+                      <div className={chat.bubble}>
+                        <span className={chat.sr}>{T.assistant}</span>
+                        <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdown}>
+                          {message.content}
+                        </ReactMarkdown>
+                      </div>
+                    )}
+                    {message.proposal && <ProposalCard change={message.proposal} state={message.proposalState} />}
+                    {message.outcome && <OutcomeChip outcome={message.outcome} />}
+                  </div>
+                </li>
+              ),
+            )}
+            {waiting && (
+              <li className={`${chat.row} ${chat.bot}`}>
+                <Face />
+                <div className={`${chat.bubble} ${chat.typing}`} role="status" aria-label={T.typing}>
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </li>
+            )}
+          </ol>
 
-        {error && (
-          <div className={chat.fault} role="alert">
-            <b>{T.failed}</b>
-            <p>{error}</p>
-            <button type="button" onClick={() => void send(failedQuestion, true)}>
-              {T.retry}
+          {error && (
+            <div className={chat.fault} role="alert">
+              <b>{T.failed}</b>
+              <p>{error}</p>
+              <button type="button" onClick={() => void send(failedQuestion, true)}>
+                {T.retry}
+              </button>
+            </div>
+          )}
+
+          {messages.length === 0 && (
+            <div className={chat.starters}>
+              <p>{T.startHere}</p>
+              <div>
+                {T.starters.map((prompt) => (
+                  <button type="button" key={prompt} onClick={() => void send(prompt)}>
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <form
+          className={chat.composer}
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault();
+            void send();
+          }}
+        >
+          <Face className={chat.barFace} />
+          <div className={chat.field}>
+            <textarea
+              ref={inputRef}
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              onFocus={() => setOpen(true)}
+              onKeyDown={onComposerKeyDown}
+              rows={1}
+              placeholder={T.placeholder}
+              aria-label={T.inputLabel}
+            />
+            <button type="submit" disabled={!input.trim() || loading} aria-label={T.send}>
+              <ArrowUp size={18} aria-hidden="true" />
             </button>
           </div>
+          <p className={chat.hint}>
+            <span>{T.keys}</span>
+            <span>{T.disclaimer}</span>
+          </p>
+        </form>
+      </aside>
+      {collapsed &&
+        reopenSlot &&
+        createPortal(
+          <button ref={reopenRef} type="button" className={styles.reopen} aria-controls={PANEL_ID} aria-expanded={false} onClick={reopen}>
+            <span className={styles.reopenFace} aria-hidden="true">
+              M
+            </span>
+            {T.open}
+          </button>,
+          reopenSlot,
         )}
-
-        {messages.length === 0 && (
-          <div className={chat.starters}>
-            <p>{T.startHere}</p>
-            <div>
-              {T.starters.map((prompt) => (
-                <button type="button" key={prompt} onClick={() => void send(prompt)}>
-                  {prompt}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      <form
-        className={chat.composer}
-        onSubmit={(event: FormEvent) => {
-          event.preventDefault();
-          void send();
-        }}
-      >
-        <Face className={chat.barFace} />
-        <div className={chat.field}>
-          <textarea
-            ref={inputRef}
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            onFocus={() => setOpen(true)}
-            onKeyDown={onComposerKeyDown}
-            rows={1}
-            placeholder={T.placeholder}
-            aria-label={T.inputLabel}
-          />
-          <button type="submit" disabled={!input.trim() || loading} aria-label={T.send}>
-            <ArrowUp size={18} aria-hidden="true" />
-          </button>
-        </div>
-        <p className={chat.hint}>
-          <span>{T.keys}</span>
-          <span>{T.disclaimer}</span>
-        </p>
-      </form>
-    </aside>
+    </>
   );
 }
 
