@@ -231,10 +231,11 @@ function MazeChatContent() {
     else inputRef.current?.focus();
   }, [collapsed]);
 
+  // Also when the guide comes back: an answer that landed while it was put away couldn't scroll a hidden log.
   useEffect(() => {
     const element = logRef.current;
     if (element && followLog.current) element.scrollTop = element.scrollHeight;
-  }, [messages, loading, error]);
+  }, [messages, loading, error, collapsed]);
 
   useEffect(() => {
     const element = inputRef.current;
