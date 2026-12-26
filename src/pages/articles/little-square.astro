@@ -1,0 +1,215 @@
+---
+// “The Little Square”: an essay on timed, watched interviews, and the skill of their own they test, with three figures
+// the reader can change (src/components/little-square). In every figure, coral is the interview, ink is the engineer
+// and blue is the reader's.
+import { Cut } from "@/components/little-square/cut";
+import { Decisions } from "@/components/little-square/decisions";
+import { Square } from "@/components/little-square/square";
+import "@/styles/palettes.css";
+import "@/styles/article.css";
+import { SEO } from "astro-seo";
+import SpeedInsights from "@vercel/speed-insights/astro";
+
+// The figures start a little before they scroll into view, so they never change size in front of the reader.
+const early = { rootMargin: "600px" };
+
+const site = "https://www.meddahabdallah.pro";
+const url = `${site}/articles/little-square/`;
+const title = "The Little Square — Meddah Abdallah";
+const description =
+  "Solving an exercise against a clock, with someone watching, is a skill of its own. Why most engineering interviews test it, why the job never asks for it, and why LLMs make that matter more. With three figures you can change.";
+---
+
+<!doctype html>
+<html lang="en" data-palette="carbon">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111114" />
+    <SEO
+      title={title}
+      description={description}
+      canonical={url}
+      openGraph={{ basic: { title: "The Little Square", type: "article", image: `${site}/articles/little-square/cover.jpg`, url }, optional: { description } }}
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" />
+  </head>
+  <body>
+    <main class="ar">
+      <nav class="al-top" aria-label="Site">
+        <a href="/articles/">← Articles</a>
+        <a href="/">Meddah Abdallah</a>
+      </nav>
+      <header>
+        <p class="kicker">Essay · December 2026</p>
+        <h1>The Little Square</h1>
+        <p class="lede">Solving an exercise against a clock, with someone watching, is a skill of its own. Most engineering interviews test it, and the job never asks for it.</p>
+      </header>
+
+      <p>
+        Most engineering interviews follow the same script. There’s an exercise, a clock, and someone watching while you explain each step. The exercise changes: an algorithm, a service that’s down,
+        an AI agent that gives wrong answers. The format doesn’t.
+      </p>
+      <p>
+        Doing well at that is a skill of its own. If it were the same as engineering, years of engineering would prepare you for it. They don’t. Engineers with ten years behind them still spend their
+        evenings on practice exercises before they change jobs, and there are books, sites and coaches just for that. When
+        <a href="https://doi.org/10.1109/vlhcc.2019.8818836" target="_blank" rel="noreferrer">researchers read what developers say on Hacker News about hiring</a>, the same complaints kept coming
+        back: the exercises have little to do with real work, and you have to learn unwritten rules to pass them.
+      </p>
+      <p>
+        So what does the format pick people for? Starting fast, making sense when you’re cut off halfway, and only making moves you can explain on the spot. You can be very good at the job and bad at
+        all three.
+      </p>
+
+      <h2>The interview that works</h2>
+      <p>
+        Some interviews do look like the job. In a system design interview, you sit down with someone and talk through how you’d build something. That’s how it goes at work too. Somebody calls a
+        meeting, you bring a design, people push on it, and you defend it or change it. You want AWS, the security team wants its own platform, so you argue the cost, and then you build with the
+        answer you get. By the end, they’ve seen your ideas, what you know, how you weigh one tradeoff against another, and whether you can explain all of it clearly.
+      </p>
+      <p>
+        There’s a clock and someone watching there too, but a real design meeting has both. So the question to ask about any interview is whether the job ever happens like this. For a timed exercise
+        under someone’s eyes, it doesn’t, and that shows in three ways.
+      </p>
+
+      <h2>The square only sees the start</h2>
+      <p>
+        Give two engineers the same problem, in a system they’ve never seen. The first starts changing things within minutes. The second reads. They want to understand how the whole system fits
+        together before they touch it, because a fix in one place can break something in another. For a long time they have nothing to show.
+      </p>
+
+      <figure class="fig">
+        <p class="fh">One problem, one working day</p>
+        <Square client:visible={early} />
+        <figcaption class="cap">A sketch, not measured data. Drag the corner of the square to change the interview.</figcaption>
+      </figure>
+
+      <p>
+        The interview is the little square in the corner: an hour, and a problem small enough to fit in it. You pass if your line leaves the square through the top. The first engineer’s does, after
+        about half an hour. The second runs out of time while still reading.
+      </p>
+      <p>
+        Then look at the rest of the day. The first line goes flat, because every new fix breaks something else. The second keeps climbing, high enough to solve a real problem in production. The
+        square ends before any of that.
+      </p>
+      <p>
+        Some engineers are quicker and go just as far. Add two more to the chart and you’ll see one of them. They fail the interview as well: they also read before they touch anything, and even for
+        them an hour isn’t enough. The only engineer the square lets in is the one whose fixes break other things.
+      </p>
+      <p>
+        You may be thinking of someone else: the engineer who understands a new system, fixes it and breaks nothing, all within the hour, and still goes far. Add them too, and shape them however you
+        like. Then try to remember how many you’ve worked with.
+      </p>
+      <p>
+        Companies often say they’d rather miss a good engineer than hire a bad one. This square does both. It misses the engineers who fix the problem and leave everything else working. The one it
+        hires is quick, and breaks something with every fix. For an hour, that looks like skill. In production, it’s a liability.
+      </p>
+      <p>
+        The square gets them the wrong way round because it assumes that skill grows in a straight line: whoever is ahead after an hour will be ahead after a day. Press “What the interview assumes”
+        and the chart draws those lines. Going by those, the first engineer solves a real problem in production in two hours, and the second needs more than a week. Follow the curves instead, and the
+        second needs four and a half hours. The first never solves it.
+      </p>
+      <p>
+        More time on its own wouldn’t change that. With a whole day on the same small problem, everyone gets through. You only see who can solve a real problem in production when you give them one,
+        and that takes a day, not an hour. Researchers who study exams say something similar about time limits:
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7314377/" target="_blank" rel="noreferrer">how fast a student works isn’t a valid measure of what they know</a>.
+      </p>
+
+      <h2>Not every answer arrives in order</h2>
+      <p>
+        There’s a second straight line in the format. It assumes that thinking moves one step at a time, and that each step makes sense by itself. That’s how most language models write. They produce
+        the next token, then the next one. Stop them halfway and you have half an answer, and you can already judge it.
+      </p>
+      <p>
+        Diffusion models don’t write like that. They start from noise and refine the whole answer at once, pass after pass, until it’s done. It’s how many image generators work, and
+        <a href="https://deepmind.google/models/gemini-diffusion/" target="_blank" rel="noreferrer">some language models</a> now do it too. Stop one halfway and what you get makes no sense, even when
+        the finished answer would have been right.
+      </p>
+      <p>Take an agent that answers questions about customers’ orders and gets some of the totals wrong. Here’s the right diagnosis, written both ways.</p>
+
+      <figure class="fig">
+        <p class="fh">The same answer, written two ways</p>
+        <Cut client:visible={early} />
+        <figcaption class="cap">A sketch, not the output of real models. Both finish after two hours, with the same words.</figcaption>
+      </figure>
+
+      <p>Both give the same answer at the same minute. Stop them after an hour, and one looks like someone who’s almost there while the other looks like someone who’s lost.</p>
+      <p>
+        People who take in a whole system before they act are often more like the second one. They have pieces from everywhere and no story to tell yet, and then it all fits. At work that’s fine,
+        because nobody stops you after an hour to grade what you have so far. An interview does. It judges the middle, so it rewards people whose middle is easy to read.
+      </p>
+
+      <h2>Explaining a move changes the move</h2>
+      <p>Then there’s the person watching. They want to know why you’re doing what you’re doing, while you’re doing it.</p>
+      <p>
+        A lot of debugging runs on gut. Something about a tool’s output looks off, and you go and look before you could say why. That instinct is made of every bug you’ve already seen. It’s often
+        right, and it’s bad at giving reasons. So when someone is waiting for a reason, you drift towards the move that comes with one, even when your gut says the opposite.
+      </p>
+      <p>
+        Go back to the agent with the wrong totals, before anyone knows the answer. At most steps you have two possible moves. Each move’s bar adds up how much your gut likes it and how good it sounds
+        out loud, and you take the longer bar. The slider sets how much you have to justify as you go.
+      </p>
+
+      <figure class="fig">
+        <p class="fh">The same engineer, on the same bug</p>
+        <Decisions client:visible={early} />
+        <figcaption class="cap">An invented bug, with invented weights. The path isn’t scripted: it follows the longer bar, so you can find where it turns.</figcaption>
+      </figure>
+
+      <p>
+        On your own, you take the blue path. You read a dozen runs without knowing what you’re looking for, and notice that only the big customers are wrong. You open the orders tool on a hunch, find
+        that it stops at 100 rows without saying so, and check who else calls it before you change it. With someone waiting for reasons, you tighten the prompt, then add a second check. Both moves are
+        easy to defend, and the big customers still get the wrong total.
+      </p>
+      <p>
+        Some interviewers will tell you they’d be glad to hear “I don’t know what I’m looking for yet”. Maybe they would. But you can’t tell which kind you have in front of you, and the clock is
+        running.
+      </p>
+      <p>
+        Being watched and having to talk is enough to change the result. In 2020, researchers gave <a href="https://doi.org/10.1145/3368089.3409712" target="_blank" rel="noreferrer">48 computer
+        science students</a> the same coding problem, a whiteboard and 30 minutes. Some had an interviewer in the room and had to think aloud. The others were alone, with the door closed. Chance
+        decided who got which. Of the ones being watched, 62% failed. Of the ones left alone, 36%. That gap isn’t about how well they code. It’s the format. It’s one study, with one problem and
+        students from one university, and the authors say so.
+      </p>
+      <p>
+        Explaining isn’t bad in itself. <a href="https://doi.org/10.1037/a0021663" target="_blank" rel="noreferrer">A review of 94 studies</a> found that people who explain their steps as they work
+        tend to do better, and take longer. An interview asks for the explanation and doesn’t give you the extra time. In system design that costs you nothing, because the explanation is the work. In
+        debugging it belongs at the end, once you know what was wrong.
+      </p>
+
+      <h2>“But work has pressure too”</h2>
+      <p>
+        It does. The closest thing to these interviews is probably an outage: something is down, people are waiting, and every minute counts. But you know the system, you have your own tools, and your
+        colleagues are on the call. And everyone wants it fixed. Nobody stops you to ask why you opened that log.
+      </p>
+      <p>
+        Deadlines are real as well. But at work you can say “I don’t know yet, I’ll tell you this afternoon”, and most people prefer that to a quick fix that breaks something else. In an interview,
+        this afternoon is outside the square.
+      </p>
+
+      <h2>LLMs already have this skill</h2>
+      <p>
+        Start at once, make sense at every step, have a reason ready for every move: that’s what the format rewards, and it’s also a good description of an LLM. It doesn’t need three hours of reading
+        before it gives you something. You can cut its answer anywhere and it still makes sense. And it can justify anything,
+        <a href="https://arxiv.org/abs/2305.04388" target="_blank" rel="noreferrer">sometimes with a reason that isn’t the real one</a>.
+      </p>
+      <p>
+        It’s good at the exercises too. METR, a research group, measures how long a task AI can finish on its own, with problems that are
+        <a href="https://metr.org/time-horizons/" target="_blank" rel="noreferrer">self-contained, clearly specified and checked automatically</a>. So is an interview exercise. The best model on its
+        chart came out in April 2026, and it finishes about four out of five of the tasks that take a person three hours. An interview lasts one.
+      </p>
+      <p>
+        METR also says what that doesn’t mean: most real work depends on context, like knowing an existing codebase. That’s everything outside the square, and it’s what’s left for engineers:
+        understanding the whole system, seeing what a change will break, noticing when a convincing answer is wrong. And there’s more of it to do. In
+        <a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report" target="_blank" rel="noreferrer">Google’s 2025 survey of nearly 5,000 people in tech</a>,
+        using more AI went with shipping more, and with less stable software. It sounds a lot like the jagged line on the first chart, where each fix breaks something else.
+      </p>
+      <p>These interviews always tested a skill the job doesn’t need. Now a machine has that skill too, and people are still being chosen for it.</p>
+    </main>
+    <SpeedInsights />
+  </body>
+</html>

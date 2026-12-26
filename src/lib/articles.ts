@@ -5,6 +5,16 @@ export type ElsewhereArticle = { title: string; subTitle: string; description: s
 
 export const ARTICLES: Article[] = [
   {
+    title: "The Little Square",
+    href: "/articles/little-square/",
+    kicker: "Essay · December 2026",
+    description:
+      "An interview cuts a little square out of an engineer’s day: one hour, one small problem, someone watching. Doing well inside it is a skill of its own, one the job never asks for and LLMs already have. With three figures you can change, and room for the engineer you imagine.",
+    cover: "/articles/little-square/cover.jpg",
+    coverAlt: "Two lines leave the same corner: a jagged one crosses the top of a small coral square and goes flat, a smooth one passes under it and climbs far above",
+    cta: "Read the article",
+  },
+  {
     title: "The Invisible Maze",
     href: "/articles/invisible-maze/",
     kicker: "Interactive · December 2026",
