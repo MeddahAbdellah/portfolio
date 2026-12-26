@@ -1,0 +1,663 @@
+/* The figures of “The Little Square” (src/pages/articles/little-square.astro). Colours come from the palette
+   (src/styles/palettes.css) and mean the same thing in all three: ink is the engineer, coral is the interview, and
+   blue (--you, set on the article) is yours: the engineer you imagine, the path you take alone. */
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.chip {
+  min-height: 44px;
+  padding: 6px 13px;
+  border: 1px solid var(--wire);
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: 600 18px/1.15 var(--cd);
+  cursor: pointer;
+}
+.chip span {
+  padding: 1px 4px;
+  border-radius: 2px 8px 3px 6px;
+}
+.chip:hover {
+  border-color: var(--ink);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+.chip[aria-pressed="true"] span {
+  background: var(--hla);
+  color: var(--on);
+}
+/* What can be added to the chart, on its own row under the choice of interview */
+.adds {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.add svg {
+  transition: transform 0.15s;
+}
+.add[aria-pressed="true"] svg {
+  transform: rotate(45deg);
+}
+.addOthers[aria-pressed="true"] span {
+  background: var(--ink);
+  color: var(--bg);
+}
+.addYours[aria-pressed="true"] {
+  border-color: var(--you);
+}
+.addYours[aria-pressed="true"] span {
+  background: var(--you);
+  color: var(--on-you);
+}
+
+.dial {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px 24px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+.dial label {
+  padding-top: 9px;
+  font: 600 19px/1.25 var(--cd);
+}
+.dial label b {
+  display: inline-block;
+  min-width: 1.2em;
+  font-variant-numeric: tabular-nums;
+}
+.track input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(var(--hl), var(--hl)) 0 50% / calc(var(--at) * 100%) 4px no-repeat, linear-gradient(var(--wire), var(--wire)) 0 50% / 100% 4px no-repeat;
+  cursor: pointer;
+}
+.track input::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--hl);
+}
+.track input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--hl);
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -6px 0 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink2);
+}
+
+/* 1. The square */
+.frame svg {
+  display: block;
+  overflow: visible;
+}
+.axis {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 1;
+}
+.tick,
+.aside,
+.axisName {
+  font: 500 14px/1 var(--tx);
+  fill: var(--ink2);
+}
+.name {
+  font: 600 18px/1 var(--cd);
+  fill: var(--ink);
+}
+/* Straight lines, and the imagined engineer's, can go anywhere, names included */
+.name,
+.assumed {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.onSquare {
+  stroke: color-mix(in srgb, var(--hl) 24%, var(--bg));
+}
+.line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lineMain {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.lineSecond {
+  stroke: var(--ink2);
+  stroke-width: 2;
+}
+.lineDashed {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 7 6;
+}
+.lineDotted {
+  stroke: var(--ink2);
+  stroke-width: 2;
+  stroke-dasharray: 0.1 6;
+}
+.lineYours {
+  stroke: var(--you);
+  stroke-width: 2.5;
+}
+/* What the interview assumes: a straight line that leaves its square and keeps going */
+.ray {
+  fill: none;
+  stroke: var(--hl);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  animation: draw 0.7s ease-out;
+}
+.faint {
+  opacity: 0.45;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.square {
+  fill: color-mix(in srgb, var(--hl) 24%, transparent);
+  stroke: var(--hl);
+  stroke-width: 2;
+}
+.dimension {
+  fill: none;
+  stroke: var(--hl);
+  stroke-width: 1.5;
+}
+.dimensionName {
+  font: 600 16px/1 var(--cd);
+  fill: var(--ink);
+}
+.through circle {
+  fill: var(--ink);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.through svg {
+  color: var(--bg);
+}
+.out circle {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.out svg {
+  color: var(--ink);
+}
+.through.mine circle {
+  fill: var(--you);
+}
+.through.mine svg {
+  color: var(--on-you);
+}
+.out.mine circle {
+  stroke: var(--you);
+}
+.out.mine svg {
+  color: var(--you);
+}
+.handle {
+  cursor: move;
+  touch-action: none;
+  outline: none;
+}
+.resize {
+  cursor: nesw-resize;
+}
+.grab {
+  fill: transparent;
+}
+.corner {
+  fill: var(--hl);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.handle:hover .corner,
+.handle:focus-visible .corner {
+  stroke-width: 4;
+}
+.dot {
+  fill: var(--you);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.handle:hover .dot,
+.handle:focus-visible .dot {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+/* Until the reader has moved it, the dot says it can be */
+.pulse {
+  fill: none;
+  stroke: var(--you);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 1.6s ease-out 4;
+}
+@keyframes pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse,
+  .ray {
+    animation: none;
+  }
+}
+
+/* The engineer the reader imagines, and how many like that they have met: a slider whose track is twenty people */
+.yours {
+  --slot: min(22px, (100vw - 74px) / 21);
+  margin-top: 16px;
+  padding: 13px 18px 15px;
+  border: 1.5px solid var(--you);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.yours p {
+  margin: 0;
+}
+.yours b {
+  margin-right: 5px;
+  font: 600 18px/1.25 var(--cd);
+}
+.yours p span {
+  color: var(--ink2);
+}
+.yours label {
+  display: block;
+  margin-top: 12px;
+  font: 600 19px/1.25 var(--cd);
+}
+.people {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(21, var(--slot));
+  align-items: center;
+  justify-items: center;
+  width: fit-content;
+  height: 44px;
+  margin: 2px 0 6px;
+}
+.people i {
+  font: 600 16px/1 var(--cd);
+  color: var(--ink2);
+}
+.people .person,
+.people .like,
+.people .counted {
+  width: calc(var(--slot) - 6px);
+  aspect-ratio: 1;
+  border: 1.5px solid var(--ink2);
+  border-radius: 50%;
+}
+.people .like {
+  border-color: var(--you);
+  background: var(--you);
+}
+.people .counted {
+  background: var(--ink2);
+}
+.people input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+.people input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--slot);
+  height: 34px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: none;
+}
+.people input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--slot);
+  height: 34px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: none;
+}
+.verdict {
+  margin: 18px 0 8px;
+  font: 600 23px/1.25 var(--cd);
+}
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.results li {
+  display: grid;
+  grid-template-columns: 30px 11.5em minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: center;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+}
+.results b {
+  font: 600 18px/1.25 var(--cd);
+}
+/* The same rows, once the straight lines are drawn: what the interview assumes against what happens */
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.compare th,
+.compare td {
+  padding: 7px 14px 7px 0;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: middle;
+}
+.compare thead th {
+  font: 500 15px/1.3 var(--tx);
+  color: var(--ink2);
+  vertical-align: bottom;
+}
+.compare tbody th {
+  font: 600 18px/1.25 var(--cd);
+}
+.compare tbody th svg {
+  margin-right: 14px;
+  vertical-align: middle;
+}
+.compare td:last-child {
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .compare tbody th svg {
+    display: none;
+  }
+}
+
+/* 2. The same answer, written two ways */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px;
+  border: 1.5px solid var(--ink);
+}
+.sheet h3 {
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.2;
+}
+.how {
+  margin: 2px 0 14px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink2);
+}
+.answer {
+  margin: 0 0 18px;
+  font: 500 15.5px/1.75 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.answer > span > span {
+  white-space: nowrap;
+}
+.unwritten {
+  visibility: hidden;
+}
+.caret {
+  border-right: 9px solid var(--hl);
+}
+.noise {
+  color: color-mix(in srgb, var(--ink2) 62%, transparent);
+}
+.settled {
+  font-weight: 700;
+}
+.verdictLine {
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.verdictLine span {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--ink2);
+}
+
+/* 3. The decisions */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink2);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i,
+.paths i {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 6px;
+  background: var(--ink);
+}
+.legend .keySounds {
+  background: var(--hl);
+}
+.legend .keyAlone,
+.paths .keyAlone {
+  height: 3px;
+  background: var(--you);
+}
+.paths .keyAlone {
+  margin: 0 8px 5px 0;
+}
+.legend .keyWatched,
+.paths .keyWatched {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(var(--on), var(--on)) 50% 50% / 100% 2px no-repeat, var(--hla);
+}
+/* Drawn 980px wide until the script measures it: clipped, so a phone doesn't scroll sideways meanwhile. */
+.graph {
+  position: relative;
+  overflow-x: clip;
+}
+.graph > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.paths .keyWatched {
+  margin: 0 8px 0 0;
+}
+.wire,
+.marker,
+.wireAlone,
+.wireOnMarker {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.marker {
+  stroke: var(--hla);
+  stroke-width: 12;
+}
+.wireAlone {
+  stroke: var(--you);
+  stroke-width: 3;
+}
+.wireOnMarker {
+  stroke: var(--on);
+  stroke-width: 2;
+}
+.box {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px 12px;
+  border: 1.5px solid var(--ink);
+  background: var(--bg);
+  font-size: 14.5px;
+  line-height: 1.32;
+  color: var(--ink2);
+}
+.box b {
+  font: 600 18px/1.1 var(--cd);
+  color: var(--ink);
+}
+.start {
+  justify-content: center;
+}
+.taken {
+  background: color-mix(in srgb, var(--hla) 26%, var(--bg));
+}
+.alone {
+  border-color: var(--you);
+  border-width: 2px;
+}
+.idle {
+  border: 1px solid var(--wire);
+}
+.idle b {
+  color: var(--ink2);
+}
+.end {
+  justify-content: center;
+  border-width: 2px;
+}
+.end.idle {
+  border-width: 1px;
+}
+.end svg {
+  display: inline-block;
+  vertical-align: -2px;
+}
+.bar {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  height: 7px;
+  margin-top: auto;
+}
+.bar i {
+  background: var(--ink);
+}
+.bar i + i {
+  background: var(--hl);
+}
+.paths {
+  margin-top: 20px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.paths p {
+  margin: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+}
+.paths b {
+  font: 600 18px/1.25 var(--cd);
+}
+
+@media (max-width: 760px) {
+  .dial {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    gap: 0;
+  }
+  .dial .chip {
+    justify-self: start;
+    margin-top: 14px;
+  }
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .results li {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+  .results span {
+    grid-column: 2;
+  }
+  .box {
+    padding: 9px 10px 11px;
+    font-size: 14px;
+  }
+  .box b {
+    font-size: 17px;
+  }
+}
