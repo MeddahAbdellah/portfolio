@@ -89,7 +89,9 @@ test("drops CV claims that the schematic contradicts", () => {
   assert.ok(cv.length > 0);
   assert.doesNotMatch(cv, /8\+ years/, "experience is counted from production code in 2019");
   assert.doesNotMatch(cv, /2,000 users/, "Sanofi adoption is 22 to 3,000 active users");
-  assert.doesNotMatch(cv, /Okta|pgvector|agentic-AI infrastructure/, "ENGIE was a role that needed a junior frontend developer");
+  assert.match(cv, /pushed to take on more than the role required/, "ENGIE needed a junior, but he did more: Okta, the agentic AI platform");
+  assert.match(cv, /For why he left, use only the page's account/);
+  assert.match(cv, /He used both AWS and OpenShift at Sanofi/, "only the document server had to run on OpenShift");
   assert.doesNotMatch(cv, /led frontend architecture/, "Citron's lead role spanned frontend and backend");
   assert.doesNotMatch(cv, /Aug 2018|Embedded IoT Devices Engineer/, "embedded was two years across several assignments");
   assert.match(cv, /tech lead of 23 developers across frontend and backend/);
